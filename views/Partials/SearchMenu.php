@@ -60,7 +60,11 @@ if (trim($descripcionBusqueda) != '') {
     $likeSubCategoria = "";
     $likeCurso = "";
     $likeBlog = "";
-    $palabrasClave = explode(" ", $descripcionBusqueda);
+    $palabrasClave = preg_split('/\s+/u', trim($descripcionBusqueda));
+    $primeraPalabra = true;
+    $likeFijoPrimeraPalabra = '';
+    $likeConfigurablePrimeraPalabra = '';
+    $likeConfigurablePrimeraPalabra2 = '';
     foreach ($palabrasClave as $palabra) {
         if ($palabra != ""  && $palabra != "de" && $palabra != "DE" && $palabra != "O" && $palabra != "o" && $palabra != "para" && $palabra != "PARA" && $palabra != "con" && $palabra != "CON") {
             $palabra = preg_replace(
@@ -68,11 +72,19 @@ if (trim($descripcionBusqueda) != '') {
                 '',
                 $palabra
             );
-            $likeFijo .= $palabra . "* ";
-            $likeConfigurable .= " OR desc_subcategoria LIKE '%" . $palabra . "%'";
-            $likeSubCategoria .= " OR descripcion LIKE '%" . $palabra . "%' ";
-            $likeCurso .= " OR mce.title1 LIKE '%" . $palabra . "%'";
-            $likeBlog .= " OR titulo LIKE '%" . $palabra . "%'";
+            if ($palabra !== "" && !in_array(mb_strtolower($palabra), ['de', 'o', 'para', 'con'])) {
+                $likeFijo .= $palabra . "* ";
+                if ($primeraPalabra) {
+                    $likeFijoPrimeraPalabra = "CASE WHEN cp.desc_producto LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
+                    $likeConfigurablePrimeraPalabra = "CASE WHEN bc.descripcion LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
+                    $likeConfigurablePrimeraPalabra2 = "CASE WHEN msn1.desc_subcategoria LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
+                    $primeraPalabra = false;
+                }
+                $likeConfigurable .= " OR desc_subcategoria LIKE '%" . $palabra . "%'";
+                $likeSubCategoria .= " OR descripcion LIKE '%" . $palabra . "%' ";
+                $likeCurso .= " OR mce.title1 LIKE '%" . $palabra . "%'";
+                $likeBlog .= " OR titulo LIKE '%" . $palabra . "%'";
+            }
         }
     }
 
@@ -90,46 +102,140 @@ if (trim($descripcionBusqueda) != '') {
         ];
     }
 
-    $productosFijosConfigurables = $mysqli->query("SELECT
-            'configurable' AS tipo,
+    $productosConfigurables = $mysqli->query("SELECT
             bc.codigo_configurable AS codigo,
             bc.descripcion AS descripcion,
             msn.folder_name AS imagen,
             bc.parametros AS parametros,
-            CASE
-                WHEN bc.descripcion = '" . $descripcionBusqueda . "'
-                    THEN 150
+            (
+                CASE
+                    WHEN bc.descripcion = '" . $descripcionBusqueda . "'
+                        THEN 150
+                        ELSE 0
+                END
 
-                WHEN bc.descripcion LIKE '" . $descripcionBusqueda . "%'
-                    THEN 140
+                +
 
-                WHEN bc.descripcion LIKE '% " . $descripcionBusqueda . "%'
-                    THEN 130
+                CASE
+                    WHEN bc.descripcion LIKE '" . $descripcionBusqueda . "%'
+                        THEN 140
+                        ELSE 0
+                END
 
-                WHEN bc.descripcion LIKE '%" . $descripcionBusqueda . "%'
-                    THEN 100
+                +
 
-                WHEN bc.codigo_configurable LIKE '%" . $descripcionBusqueda . "%'
-                    THEN 90
+                    " . $likeConfigurablePrimeraPalabra . "
 
-                WHEN MATCH(bc.descripcion)
-                    AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
-                    THEN 50 + MATCH(bc.descripcion)
-                        AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                CASE
+                    WHEN bc.descripcion LIKE '% " . $descripcionBusqueda . "%'
+                        THEN 120
+                        ELSE 0
+                END
 
-                ELSE 10
-            END AS relevancia
+                +
+
+                CASE
+                    WHEN bc.descripcion LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 100
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN bc.codigo_configurable LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 90
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN MATCH(bc.descripcion)
+                        AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
+                        THEN 50 + MATCH(bc.descripcion)
+                            AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                        ELSE 10
+                END
+            ) AS relevancia
         FROM busqueda_configurables bc
-        INNER JOIN menu_subcategorias_n1 msn ON bc.codigo_configurable = msn.codigo AND msn.activo = 'si'
+        INNER JOIN menu_subcategorias_n1 msn ON bc.codigo_configurable = msn.codigo AND msn.activo = 'si' AND msn.id_subcategoria IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
         WHERE (
-                MATCH(descripcion)
+                MATCH(bc.descripcion)
                 AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
-                OR descripcion LIKE '%" . $descripcionBusqueda . "%'
+                OR bc.descripcion LIKE '%" . $descripcionBusqueda . "%'
             )
+
+        UNION ALL
+
+        SELECT 
+            msn1.codigo,
+            msn1.desc_subcategoria AS descripcion, 
+            msn1.folder_name AS imagen,
+            '' AS parametros,
+            (
+                CASE
+                    WHEN msn1.desc_subcategoria = '" . $descripcionBusqueda . "'
+                        THEN 150
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN msn1.desc_subcategoria LIKE '" . $descripcionBusqueda . "%'
+                        THEN 140
+                        ELSE 0
+                END
+
+                +
+
+                    " . $likeConfigurablePrimeraPalabra2 . "
+
+                CASE
+                    WHEN msn1.desc_subcategoria LIKE '% " . $descripcionBusqueda . "%'
+                        THEN 120
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN msn1.desc_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 100
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN msn1.id_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 90
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN MATCH(msn1.desc_subcategoria)
+                        AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
+                        THEN 50 + MATCH(msn1.desc_subcategoria)
+                            AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                        ELSE 10
+                END
+            ) AS relevancia
+        FROM menu_subcategorias_n1 msn1
+            WHERE (
+                MATCH(msn1.desc_subcategoria)
+                AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                OR msn1.desc_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+            )
+            AND msn1.activo='si'
+            AND msn1.id_subcategoria IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
+
         ORDER BY relevancia DESC
         ");
-
-    while ($fila = $productosFijosConfigurables->fetch_assoc()) {
+    while ($fila = $productosConfigurables->fetch_assoc()) {
         $url = "/fibra-optica/views/Productos/configurables.php?codigo=" . $fila['codigo'] . $fila['parametros'];
         $img = file_exists("../../public/images/img_spl/subsubcategorias/" . $fila['imagen'] . ".jpg")
             ? "../../public/images/img_spl/subsubcategorias/" . $fila['imagen'] . ".jpg"
@@ -143,48 +249,62 @@ if (trim($descripcionBusqueda) != '') {
         ];
     }
 
-    $productosConfigurables = $mysqli->query("SELECT codigo,folder_name,desc_subcategoria FROM menu_subcategorias_n1 WHERE (id_subcategoria = '" . $descripcionBusqueda . "'" . $likeConfigurable . ") AND activo='si'");
-    while ($fila = $productosConfigurables->fetch_assoc()) {
-        $url = "/fibra-optica/views/Productos/configurables.php?codigo=" . $fila['codigo'];
-        $img = file_exists("../../public/images/img_spl/subsubcategorias/" . $fila['folder_name'] . ".jpg")
-            ? "../../public/images/img_spl/subsubcategorias/" . $fila['folder_name'] . ".jpg"
-            : "../../public/images/img_spl/notfound.png";
-
-        $arrayConfigurables[] = [
-            'url' => $url,
-            'img' => $img,
-            'descripcion' => resaltarCoincidencias($descripcionBusqueda, $fila['desc_subcategoria']),
-            'cardcode' => 'Configuralo'
-        ];
-    }
-
     $productosFijos = $mysqli->query("SELECT
+            'fijo' AS tipo,
             cp.codigo AS codigo,
             cp.desc_producto AS descripcion,
             cp.img_principal AS imagen,
-            CASE
-                WHEN cp.desc_producto = '" . $descripcionBusqueda . "'
-                    THEN 150
+            (
+                CASE
+                    WHEN cp.desc_producto = '" . $descripcionBusqueda . "'
+                        THEN 150
+                        ELSE 0
+                END
 
-                WHEN cp.desc_producto LIKE '" . $descripcionBusqueda . "%'
-                    THEN 140
+                +
 
-                WHEN cp.desc_producto LIKE '% " . $descripcionBusqueda . "%'
-                    THEN 130
+                CASE
+                    WHEN cp.desc_producto LIKE '" . $descripcionBusqueda . "%'
+                        THEN 140
+                    ELSE 0
+                END
 
-                WHEN cp.desc_producto LIKE '%" . $descripcionBusqueda . "%'
-                    THEN 100
+                +
 
-                WHEN cp.codigo LIKE '%" . $descripcionBusqueda . "%'
-                    THEN 90
+                    " . $likeFijoPrimeraPalabra . "
 
-                WHEN MATCH(cp.desc_producto)
-                    AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
-                    THEN 50 + MATCH(cp.desc_producto)
-                        AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                CASE
+                    WHEN cp.desc_producto LIKE '% " . $descripcionBusqueda . "%'
+                        THEN 120
+                        ELSE 0
+                END
 
-                ELSE 10
-            END AS relevancia
+                +
+
+                CASE
+                    WHEN cp.desc_producto LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 100
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN cp.codigo LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 90
+                        ELSE 0
+                END
+
+                +
+                
+                CASE
+                    WHEN MATCH(cp.desc_producto)
+                        AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
+                        THEN 50 + MATCH(cp.desc_producto)
+                            AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                        ELSE 10
+                END
+            ) AS relevancia
         FROM catalogo_productos cp
         LEFT JOIN menu_subcategorias ms ON cp.subcategoria = ms.id_subcategoria AND ms.activo = 'si'
         WHERE (
@@ -195,20 +315,102 @@ if (trim($descripcionBusqueda) != '') {
             )
             AND cp.activo='si' AND (cp.codigo_configurable='' OR cp.configurablefijo='si')
             AND ms.id_subcategoria IS NOT NULL
+
+        UNION ALL
+
+        SELECT
+            'configurable' AS tipo,
+            msn1.codigo,
+            msn1.desc_subcategoria AS descripcion, 
+            msn1.folder_name AS imagen,
+            (
+                CASE
+                    WHEN msn1.desc_subcategoria = '" . $descripcionBusqueda . "'
+                        THEN 150
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN msn1.desc_subcategoria LIKE '" . $descripcionBusqueda . "%'
+                        THEN 140
+                        ELSE 0
+                END
+
+                +
+
+                    " . $likeConfigurablePrimeraPalabra2 . "
+
+                CASE
+                    WHEN msn1.desc_subcategoria LIKE '% " . $descripcionBusqueda . "%'
+                        THEN 120
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN msn1.desc_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 100
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN msn1.id_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+                        THEN 90
+                        ELSE 0
+                END
+
+                +
+
+                CASE
+                    WHEN MATCH(msn1.desc_subcategoria)
+                        AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
+                        THEN 50 + MATCH(msn1.desc_subcategoria)
+                            AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                    ELSE 10
+                END
+            ) AS relevancia
+        FROM menu_subcategorias_n1 msn1
+            WHERE (
+                MATCH(msn1.desc_subcategoria)
+                AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                OR msn1.desc_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+            )
+            AND msn1.activo='si'
+            AND msn1.id_subcategoria NOT IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
+
         ORDER BY relevancia DESC
         ");
 
     while ($fila = $productosFijos->fetch_assoc()) {
-        $img = file_exists("../../public/images/img_spl/productos/" . $fila['codigo'] . "/thumbnail/" . $fila['imagen'])
-            ? "../../public/images/img_spl/productos/" . $fila['codigo'] . "/thumbnail/" . $fila['imagen']
-            : "../../public/images/img_spl/notfound.png";
+        if ($fila['tipo'] == 'fijo') {
+            $img = file_exists("../../public/images/img_spl/productos/" . $fila['codigo'] . "/thumbnail/" . $fila['imagen'])
+                ? "../../public/images/img_spl/productos/" . $fila['codigo'] . "/thumbnail/" . $fila['imagen']
+                : "../../public/images/img_spl/notfound.png";
 
-        $arrayProductos[] = [
-            'url' => '/fibra-optica/views/Productos/fijos.php?id_prd=' . urlencode($fila['codigo']) . '&nom=' . url_amigable($fila['descripcion']),
-            'img' => $img,
-            'descripcion' => resaltarCoincidencias($descripcionBusqueda, $fila['descripcion']),
-            'cardcode' => resaltarCoincidencias($descripcionBusqueda, $fila['codigo'])
-        ];
+            $arrayProductos[] = [
+                'url' => '/fibra-optica/views/Productos/fijos.php?id_prd=' . urlencode($fila['codigo']) . '&nom=' . url_amigable($fila['descripcion']),
+                'img' => $img,
+                'descripcion' => resaltarCoincidencias($descripcionBusqueda, $fila['descripcion']),
+                'cardcode' => resaltarCoincidencias($descripcionBusqueda, $fila['codigo'])
+            ];
+        } else {
+            $url = "/fibra-optica/views/Productos/configurables.php?codigo=" . $fila['codigo'];
+            $img = file_exists("../../public/images/img_spl/subsubcategorias/" . $fila['imagen'] . ".jpg")
+                ? "../../public/images/img_spl/subsubcategorias/" . $fila['imagen'] . ".jpg"
+                : "../../public/images/img_spl/notfound.png";
+
+            $arrayProductos[] = [
+                'url' => $url,
+                'img' => $img,
+                'descripcion' => resaltarCoincidencias($descripcionBusqueda, $fila['descripcion']),
+                'cardcode' => 'Configuralo'
+            ];
+        }
     }
 
     $cursos = $mysqli->query("SELECT mce.id, mce.title, mce.title1, mce.link, mce.fecha, mc.img_general FROM menu_capacitaciones_eventos mce LEFT JOIN menu_cursos mc ON mce.id_curso = mc.id WHERE (title1 = '" . $descripcionBusqueda . "'" . $likeCurso . ") AND mce.activo = 'si' AND mce.start > CURDATE()");
