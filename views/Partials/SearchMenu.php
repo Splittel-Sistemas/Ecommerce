@@ -34,7 +34,6 @@ function resaltarCoincidencias($textoBusqueda, $textoOriginal)
     );
 }
 
-$arrayCategorias = [];
 $arraySubCategorias = [];
 $arrayProductos = [];
 $arrayConfigurables = [];
@@ -65,6 +64,7 @@ if (trim($descripcionBusqueda) != '') {
     $likeFijoPrimeraPalabra = '';
     $likeConfigurablePrimeraPalabra = '';
     $likeConfigurablePrimeraPalabra2 = '';
+    $likeConfigurablePrimeraPalabra3 = '';
     foreach ($palabrasClave as $palabra) {
         if ($palabra != ""  && $palabra != "de" && $palabra != "DE" && $palabra != "O" && $palabra != "o" && $palabra != "para" && $palabra != "PARA" && $palabra != "con" && $palabra != "CON") {
             $palabra = preg_replace(
@@ -78,6 +78,7 @@ if (trim($descripcionBusqueda) != '') {
                     $likeFijoPrimeraPalabra = "CASE WHEN cp.desc_producto LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
                     $likeConfigurablePrimeraPalabra = "CASE WHEN bc.descripcion LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
                     $likeConfigurablePrimeraPalabra2 = "CASE WHEN msn1.desc_subcategoria LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
+                    $likeConfigurablePrimeraPalabra3 = "CASE WHEN t17.t17_f003 LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
                     $primeraPalabra = false;
                 }
                 $likeConfigurable .= " OR desc_subcategoria LIKE '%" . $palabra . "%'";
@@ -233,6 +234,78 @@ if (trim($descripcionBusqueda) != '') {
             AND msn1.activo='si'
             AND msn1.id_subcategoria IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
 
+        UNION ALL
+
+        (
+            SELECT 
+                t17.t17_f002 AS codigo,
+                t17.t17_f003 AS descripcion, 
+                msn2.folder_name AS imagen,
+                '' AS parametros,
+                (
+                    CASE
+                        WHEN t17.t17_f003 = '" . $descripcionBusqueda . "'
+                            THEN 150
+                            ELSE 0
+                    END
+
+                    +
+
+                    CASE
+                        WHEN t17.t17_f003 LIKE '" . $descripcionBusqueda . "%'
+                            THEN 140
+                            ELSE 0
+                    END
+
+                    +
+
+                        " . $likeConfigurablePrimeraPalabra3 . "
+
+                    CASE
+                        WHEN t17.t17_f003 LIKE '% " . $descripcionBusqueda . "%'
+                            THEN 120
+                            ELSE 0
+                    END
+
+                    +
+
+                    CASE
+                        WHEN t17.t17_f003 LIKE '%" . $descripcionBusqueda . "%'
+                            THEN 100
+                            ELSE 0
+                    END
+
+                    +
+
+                    CASE
+                        WHEN msn2.id_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+                            THEN 90
+                            ELSE 0
+                    END
+
+                    +
+
+                    CASE
+                        WHEN MATCH(t17.t17_f003)
+                            AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
+                            THEN 50 + MATCH(t17.t17_f003)
+                                AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                            ELSE 10
+                    END
+                ) AS relevancia
+            FROM t17_nombres_productos_configurables t17
+                INNER JOIN menu_subcategorias_n1 msn2
+                    ON t17.t17_f002 = msn2.codigo AND msn2.activo = 'si'
+                    AND msn2.id_subcategoria NOT IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
+                WHERE (
+                    MATCH(t17.t17_f003)
+                    AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                    OR t17.t17_f003 LIKE '%" . $descripcionBusqueda . "%'
+                )
+            ORDER BY relevancia DESC
+            LIMIT 100
+        )
+
         ORDER BY relevancia DESC
         ");
     while ($fila = $productosConfigurables->fetch_assoc()) {
@@ -267,16 +340,6 @@ if (trim($descripcionBusqueda) != '') {
                     WHEN cp.desc_producto LIKE '" . $descripcionBusqueda . "%'
                         THEN 140
                     ELSE 0
-                END
-
-                +
-
-                    " . $likeFijoPrimeraPalabra . "
-
-                CASE
-                    WHEN cp.desc_producto LIKE '% " . $descripcionBusqueda . "%'
-                        THEN 120
-                        ELSE 0
                 END
 
                 +
@@ -738,7 +801,7 @@ $connection->closeConnection();
 
             <!-- PIE -->
             <div class="live-search-footer">
-                <span><?php echo count($arrayCategoriasMasVendidas) + count($arrayProductosMasVendidos) + count($arrayCategorias) + count($arraySubCategorias) + count($arrayProductos) + count($arrayBlog) + count($arrayCursos); ?> resultados</span>
+                <span><?php echo count($arrayCategoriasMasVendidas) + count($arrayProductosMasVendidos) + count($arraySubCategorias) + count($arrayProductos) + count($arrayConfigurables) + count($arrayBlog) + count($arrayCursos); ?> resultados</span>
             </div>
         </div>
     </div>
