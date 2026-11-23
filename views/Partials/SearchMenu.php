@@ -105,6 +105,7 @@ if (trim($descripcionBusqueda) != '') {
 
     $productosConfigurables = $mysqli->query("SELECT
             bc.codigo_configurable AS codigo,
+            '' AS categoria,
             bc.descripcion AS descripcion,
             msn.folder_name AS imagen,
             bc.parametros AS parametros,
@@ -171,6 +172,7 @@ if (trim($descripcionBusqueda) != '') {
 
         SELECT 
             msn1.codigo,
+            '' AS categoria,
             msn1.desc_subcategoria AS descripcion, 
             msn1.folder_name AS imagen,
             '' AS parametros,
@@ -234,77 +236,81 @@ if (trim($descripcionBusqueda) != '') {
             AND msn1.activo='si'
             AND msn1.id_subcategoria IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
 
-        UNION ALL
+        UNION
 
         (
-            SELECT 
-                t17.t17_f002 AS codigo,
-                t17.t17_f003 AS descripcion, 
-                msn2.folder_name AS imagen,
-                '' AS parametros,
-                (
-                    CASE
-                        WHEN t17.t17_f003 = '" . $descripcionBusqueda . "'
-                            THEN 150
-                            ELSE 0
-                    END
+            SELECT * FROM (
+                SELECT
+                    msn2.codigo AS codigo,
+                    msn2.desc_subcategoria AS categoria,
+                    t17.t17_f003 AS descripcion,
+                    msn2.folder_name AS imagen,
+                    '' AS parametros,
+                    (
+                        CASE
+                            WHEN t17.t17_f003 = '" . $descripcionBusqueda . "'
+                                THEN 150
+                                ELSE 0
+                        END
 
-                    +
+                        +
 
-                    CASE
-                        WHEN t17.t17_f003 LIKE '" . $descripcionBusqueda . "%'
-                            THEN 140
-                            ELSE 0
-                    END
+                        CASE
+                            WHEN t17.t17_f003 LIKE '" . $descripcionBusqueda . "%'
+                                THEN 140
+                                ELSE 0
+                        END
 
-                    +
+                        +
 
-                        " . $likeConfigurablePrimeraPalabra3 . "
+                            " . $likeConfigurablePrimeraPalabra3 . "
 
-                    CASE
-                        WHEN t17.t17_f003 LIKE '% " . $descripcionBusqueda . "%'
-                            THEN 120
-                            ELSE 0
-                    END
+                        CASE
+                            WHEN t17.t17_f003 LIKE '% " . $descripcionBusqueda . "%'
+                                THEN 120
+                                ELSE 0
+                        END
 
-                    +
+                        +
 
-                    CASE
-                        WHEN t17.t17_f003 LIKE '%" . $descripcionBusqueda . "%'
-                            THEN 100
-                            ELSE 0
-                    END
+                        CASE
+                            WHEN t17.t17_f003 LIKE '%" . $descripcionBusqueda . "%'
+                                THEN 100
+                                ELSE 0
+                        END
 
-                    +
+                        +
 
-                    CASE
-                        WHEN msn2.id_subcategoria LIKE '%" . $descripcionBusqueda . "%'
-                            THEN 90
-                            ELSE 0
-                    END
+                        CASE
+                            WHEN msn2.id_subcategoria LIKE '%" . $descripcionBusqueda . "%'
+                                THEN 90
+                                ELSE 0
+                        END
 
-                    +
+                        +
 
-                    CASE
-                        WHEN MATCH(t17.t17_f003)
-                            AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
-                            THEN 50 + MATCH(t17.t17_f003)
-                                AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
-                            ELSE 10
-                    END
-                ) AS relevancia
-            FROM t17_nombres_productos_configurables t17
-                INNER JOIN menu_subcategorias_n1 msn2
-                    ON t17.t17_f002 = msn2.codigo AND msn2.activo = 'si'
-                    AND msn2.id_subcategoria NOT IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
-                WHERE (
-                    MATCH(t17.t17_f003)
-                    AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
-                    OR t17.t17_f003 LIKE '%" . $descripcionBusqueda . "%'
-                )
-            ORDER BY relevancia DESC
-            LIMIT 100
-        )
+                        CASE
+                            WHEN MATCH(t17.t17_f003)
+                                AGAINST('" . $likeFijo . "' IN BOOLEAN MODE) > 0
+                                THEN 50 + MATCH(t17.t17_f003)
+                                    AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                                ELSE 10
+                        END
+                    ) AS relevancia
+                FROM t17_nombres_productos_configurables t17
+                    INNER JOIN menu_subcategorias_n1 msn2
+                        ON t17.t17_f002 = msn2.codigo AND msn2.activo = 'si'
+                        AND msn2.id_subcategoria NOT IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
+                    WHERE (
+                        MATCH(t17.t17_f003)
+                        AGAINST('" . $likeFijo . "' IN BOOLEAN MODE)
+                        OR t17.t17_f003 LIKE '%" . $descripcionBusqueda . "%'
+                    )
+                ORDER BY relevancia DESC
+            ) AS resultados
+        GROUP BY codigo, relevancia
+        ORDER BY relevancia DESC
+    )
 
         ORDER BY relevancia DESC
         ");
@@ -314,11 +320,13 @@ if (trim($descripcionBusqueda) != '') {
             ? "../../public/images/img_spl/subsubcategorias/" . $fila['imagen'] . ".jpg"
             : "../../public/images/img_spl/notfound.png";
 
+        $descripcion = preg_replace('/\b(?:de\s+)?\d+\s+metro(?:s|\s*\(s\))?/i', '', $fila['descripcion']);
+
         $arrayConfigurables[] = [
             'url' => $url,
             'img' => $img,
-            'descripcion' => resaltarCoincidencias($descripcionBusqueda, $fila['descripcion']),
-            'cardcode' => 'Configuralo'
+            'descripcion' => resaltarCoincidencias($descripcionBusqueda, $descripcion),
+            'cardcode' => '<span style="color: #c62828">Configuralo</span> ' . ($fila['categoria'] !== '' ? '(' . $fila['categoria'] . ')' : '')
         ];
     }
 
