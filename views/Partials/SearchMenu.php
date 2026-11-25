@@ -561,7 +561,7 @@ $ultimosProductosVendidos = $mysqli->query("SELECT
         ON (msn.codigo = cp.codigo_configurable || msn.codigo = cd.code_configurable)
     WHERE
         ce.estatus = 'C'
-        AND ce.fecha >= CURDATE() - INTERVAL 15 DAY
+        AND ce.fecha >= CURDATE() - INTERVAL 7 DAY
         AND ce.fecha < CURDATE() + INTERVAL 1 DAY
     GROUP BY
         codigo,
@@ -596,6 +596,16 @@ while ($fila = $ultimosProductosVendidos->fetch_assoc()) {
 }
 
 $connection->closeConnection();
+
+$pestañaActiva = 'masVentas';
+
+if (count($arrayProductos) > 0) {
+    $pestañaActiva = 'productos';
+} elseif (count($arrayConfigurables) > 0){
+    $pestañaActiva = 'configurables';
+} elseif (count($arraySubCategorias) > 0) {
+    $pestañaActiva = 'categorias';
+}
 ?>
 
 <div class="row">
@@ -605,23 +615,23 @@ $connection->closeConnection();
             <!-- PESTAÑAS -->
             <div class="live-search-tabs">
                 <ul class="nav nav-tabs" id="tabsResultados" role="tablist">
-                    <li class="nav-item <?php echo ($descripcionBusqueda == '') ? 'active' : '' ?>">
-                        <a class="nav-link <?php echo ($descripcionBusqueda == '') ? 'active' : '' ?>" data-toggle="tab" href="#resProductosTop" role="tab">
+                    <li class="nav-item <?php echo ($pestañaActiva == 'masVentas') ? 'active' : '' ?>">
+                        <a class="nav-link <?php echo ($pestañaActiva == 'masVentas') ? 'active' : '' ?>" data-toggle="tab" href="#resProductosTop" role="tab">
                             <i class="fas fa-box"></i> Mas Vendidos <span><?php echo count($arrayCategoriasMasVendidas) + count($arrayProductosMasVendidos); ?></span>
                         </a>
                     </li>
-                    <li class="nav-item <?php echo ($descripcionBusqueda == '') ? '' : 'active' ?>">
-                        <a class="nav-link <?php echo ($descripcionBusqueda == '') ? '' : 'active' ?>" data-toggle="tab" href="#resProductos" role="tab">
+                    <li class="nav-item <?php echo ($pestañaActiva == 'productos') ? 'active' : '' ?>">
+                        <a class="nav-link <?php echo ($pestañaActiva == 'productos') ? 'active' : '' ?>" data-toggle="tab" href="#resProductos" role="tab">
                             <i class="fas fa-box"></i> Productos <span><?php echo count($arrayProductos); ?></span>
                         </a>
                     </li>
-                    <li class="nav-item <?php echo count($arrayConfigurables) ? 'BusquedaConfigurables' : ''; ?>">
-                        <a class="nav-link" data-toggle="tab" href="#resConfigurables" role="tab">
+                    <li class="nav-item <?php echo ($pestañaActiva == 'configurables') ? 'active' : '' ?> <?php echo count($arrayConfigurables) > 0 ? 'BusquedaConfigurables' : ''; ?>">
+                        <a class="nav-link <?php echo ($pestañaActiva == 'configurables') ? 'active' : '' ?>" data-toggle="tab" href="#resConfigurables" role="tab">
                             <i class="fas fa-box"></i> Configuralos <span><?php echo count($arrayConfigurables); ?></span>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#resSubCategorias" role="tab">
+                    <li class="nav-item <?php echo ($pestañaActiva == 'categorias') ? 'active' : '' ?>">
+                        <a class="nav-link <?php echo ($pestañaActiva == 'categorias') ? 'active' : '' ?>" data-toggle="tab" href="#resSubCategorias" role="tab">
                             <i class="fas fa-box"></i> Categorias <span><?php echo count($arraySubCategorias); ?></span>
                         </a>
                     </li>
