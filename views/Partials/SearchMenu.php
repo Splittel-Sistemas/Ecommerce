@@ -34,6 +34,22 @@ function resaltarCoincidencias($textoBusqueda, $textoOriginal)
     );
 }
 
+function obtenerVariantes(string $palabra): array
+{
+    $palabra = mb_strtolower(trim($palabra), 'UTF-8');
+    $variantes = [$palabra];
+
+    if (preg_match('/ces$/u', $palabra)) {
+        $variantes[] = preg_replace('/ces$/u', 'z', $palabra);
+    } elseif (preg_match('/(ores|ones|ales|iles|eses|ajes|eres)$/u', $palabra)) {
+        $variantes[] = mb_substr($palabra, 0, -2, 'UTF-8');
+    } elseif (mb_strlen($palabra) > 3 && str_ends_with($palabra, 's')) {
+        $variantes[] = mb_substr($palabra, 0, -1, 'UTF-8');
+    }
+
+    return array_unique($variantes);
+}
+
 $arraySubCategorias = [];
 $arrayProductos = [];
 $arrayConfigurables = [];
@@ -73,7 +89,8 @@ if (trim($descripcionBusqueda) != '') {
                 $palabra
             );
             if ($palabra !== "" && !in_array(mb_strtolower($palabra), ['de', 'o', 'para', 'con'])) {
-                $likeFijo .= $palabra . "* ";
+                $variantes = obtenerVariantes($palabra);
+
                 if ($primeraPalabra) {
                     $likeFijoPrimeraPalabra = "CASE WHEN cp.desc_producto LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
                     $likeConfigurablePrimeraPalabra = "CASE WHEN bc.descripcion LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
@@ -81,10 +98,14 @@ if (trim($descripcionBusqueda) != '') {
                     $likeConfigurablePrimeraPalabra3 = "CASE WHEN t17.t17_f003 LIKE '" . $palabra . "%' THEN 130 ELSE 0 END +";
                     $primeraPalabra = false;
                 }
-                $likeConfigurable .= " OR desc_subcategoria LIKE '%" . $palabra . "%'";
-                $likeSubCategoria .= " OR descripcion LIKE '%" . $palabra . "%' ";
-                $likeCurso .= " OR mce.title1 LIKE '%" . $palabra . "%'";
-                $likeBlog .= " OR titulo LIKE '%" . $palabra . "%'";
+
+                foreach ($variantes as $variante) {
+                    $likeFijo .= $variante . "* ";
+                    $likeConfigurable .= " OR desc_subcategoria LIKE '%" . $variante . "%'";
+                    $likeSubCategoria .= " OR descripcion LIKE '%" . $variante . "%' ";
+                    $likeCurso .= " OR mce.title1 LIKE '%" . $variante . "%'";
+                    $likeBlog .= " OR titulo LIKE '%" . $variante . "%'";
+                }
             }
         }
     }
@@ -308,9 +329,9 @@ if (trim($descripcionBusqueda) != '') {
                     )
                 ORDER BY relevancia DESC
             ) AS resultados
-        GROUP BY codigo, relevancia
-        ORDER BY relevancia DESC
-    )
+            GROUP BY codigo, relevancia
+            ORDER BY relevancia DESC
+        )
 
         ORDER BY relevancia DESC
         ");
@@ -561,7 +582,7 @@ $ultimosProductosVendidos = $mysqli->query("SELECT
         ON (msn.codigo = cp.codigo_configurable || msn.codigo = cd.code_configurable)
     WHERE
         ce.estatus = 'C'
-        AND ce.fecha >= CURDATE() - INTERVAL 7 DAY
+        AND ce.fecha >= CURDATE() - INTERVAL 30 DAY
         AND ce.fecha < CURDATE() + INTERVAL 1 DAY
     GROUP BY
         codigo,
@@ -601,7 +622,7 @@ $pestañaActiva = 'masVentas';
 
 if (count($arrayProductos) > 0) {
     $pestañaActiva = 'productos';
-} elseif (count($arrayConfigurables) > 0){
+} elseif (count($arrayConfigurables) > 0) {
     $pestañaActiva = 'configurables';
 } elseif (count($arraySubCategorias) > 0) {
     $pestañaActiva = 'categorias';
@@ -650,7 +671,7 @@ if (count($arrayProductos) > 0) {
 
             <!-- CONTENIDO -->
             <div class="tab-content live-search-content" style="padding: 10px 24px;">
-                <div class="tab-pane <?php echo ($descripcionBusqueda == '') ? 'fade show active' : '' ?>" id="resProductosTop" role="tabpanel">
+                <div class="tab-pane <?php echo ($pestañaActiva == 'masVentas') ? 'show active' : '' ?>" id="resProductosTop" role="tabpanel">
                     <div class="top-products-header">
                         <h6>Explora por Categoría</h6>
                     </div>
@@ -697,7 +718,7 @@ if (count($arrayProductos) > 0) {
                 </div>
 
                 <!-- PRODUCTOS -->
-                <div class="tab-pane <?php echo ($descripcionBusqueda == '') ? '' : 'fade show active' ?>" id="resProductos" role="tabpanel">
+                <div class="tab-pane <?php echo ($pestañaActiva == 'productos') ? 'show active' : '' ?>" id="resProductos" role="tabpanel">
                     <div class="result-list">
                         <?php
                         foreach ($arrayProductos as $obj) {
@@ -721,7 +742,7 @@ if (count($arrayProductos) > 0) {
                 </div>
 
                 <!-- CONFIGURABLES -->
-                <div class="tab-pane" id="resConfigurables" role="tabpanel">
+                <div class="tab-pane <?php echo ($pestañaActiva == 'configurables') ? 'show active' : '' ?>" id="resConfigurables" role="tabpanel">
                     <div class="result-list">
                         <?php
                         foreach ($arrayConfigurables as $obj) {
@@ -745,7 +766,7 @@ if (count($arrayProductos) > 0) {
                 </div>
 
                 <!-- SUBCATEGORIAS -->
-                <div class="tab-pane" id="resSubCategorias" role="tabpanel">
+                <div class="tab-pane <?php echo ($pestañaActiva == 'categorias') ? 'show active' : '' ?>" id="resSubCategorias" role="tabpanel">
                     <div class="result-list">
                         <?php
                         foreach ($arraySubCategorias as $obj) {
