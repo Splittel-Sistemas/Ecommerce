@@ -130,7 +130,6 @@ $Wheres = "WHERE codigo='" . $IdProducto . "' AND tipo IN ('PO') ";
 $EnTransitoController = new EnTransitoController();
 $EnTransitoController->filter = $Wheres;
 $Entransito = $EnTransitoController->get();
-//print_r($Entransito);
 ?>
 <div class="row">
   <div class="col-md-3 mt-3 pt-1">
@@ -339,7 +338,7 @@ $Entransito = $EnTransitoController->get();
   <div class="col-md-6">
     <div class="padding-top-2x mt-2 hidden-md-up"></div>
     <h2 class="h1 mb-3"><?php echo $Obj->ProductoDescripcion; ?></h2>
-    <p class="font-weight-bold">CLAVE: <small class="font-weight-normal"><?php echo $Obj->ProductoCodigo; ?></small></p>
+    <p class="font-weight-bold">CLAVE: <span class="font-weight-normal"><?php echo $Obj->ProductoCodigo; ?></span></p>
     <span class="h3 d-block"><img src="../../public/images/img_spl/marcas/<?php echo $Obj->MarcaDesripcion; ?>.jpg" width="30%" height="30%" /></span>
 
     <?php
@@ -444,7 +443,7 @@ $Entransito = $EnTransitoController->get();
         </div>
       <?php } ?>
       <div class="col-md-4">
-        <span onclick="showFormCreate()" style="cursor: pointer; color:#2196f3;">
+        <span onclick="showFormCreate()" style="cursor: pointer; color: #2196f3; border-left: 1px solid #dbdbdb; display:flex; justify-content: left; align-items:center; padding-top: .5rem; padding-bottom: .5rem; padding-left: .5rem;">
           <i class="icon-star filled"></i> Calificar Producto
         </span>
       </div>
