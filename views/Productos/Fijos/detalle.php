@@ -287,50 +287,167 @@ if (count($arrayProductosRelacionados) > 0) {
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
+
     const carrusel = document.querySelector('.productos-carrusel');
-    if (!carrusel) return;
+    const track = carrusel?.querySelector('.productos-track');
+
+    if (!carrusel || !track) return;
+
+    const tarjetas = Array.from(track.children);
+
+    if (!tarjetas.length) return;
+
+    let posicion = 0;
+    let velocidad = 0.5;
+    let distancia = 0;
+
+    let animacion = null;
+    let automatico = false;
+
     let presionado = false;
     let arrastrando = false;
     let inicioX = 0;
-    let scrollInicial = 0;
-    let bloquearClick = false;
+    let posicionInicial = 0;
+    let ultimaPosicion = 0;
 
+    const umbralArrastre = 5;
+
+    // Comprobar si se necesita desplazamiento
+    function iniciarCarrusel() {
+
+      if (animacion) {
+        cancelAnimationFrame(animacion);
+        animacion = null;
+      }
+
+      track.innerHTML = '';
+
+      tarjetas.forEach(tarjeta => {
+        track.appendChild(tarjeta);
+      });
+
+      posicion = 0;
+      track.style.transform = 'translateX(0px)';
+
+      automatico = track.scrollWidth > carrusel.clientWidth;
+
+      if (!automatico) return;
+
+      tarjetas.forEach(tarjeta => {
+        track.appendChild(tarjeta.cloneNode(true));
+      });
+
+      distancia = track.scrollWidth / 2;
+
+      moverAutomaticamente();
+    }
+
+    // Movimiento automático
+    function moverAutomaticamente() {
+
+      if (presionado || !automatico) {
+        animacion = requestAnimationFrame(moverAutomaticamente);
+        return;
+      }
+
+      posicion += velocidad;
+
+      if (posicion >= distancia) {
+        posicion = 0;
+      }
+
+      track.style.transform = `translateX(-${posicion}px)`;
+
+      animacion = requestAnimationFrame(moverAutomaticamente);
+    }
+
+    // Iniciar arrastre
     carrusel.addEventListener('pointerdown', function(e) {
-      if (e.button !== 0) return;
+
+      if (!automatico) return;
+
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
       presionado = true;
       arrastrando = false;
-      bloquearClick = false;
+
       inicioX = e.clientX;
-      scrollInicial = carrusel.scrollLeft;
-    });
-    carrusel.addEventListener('pointermove', function(e) {
-      if (!presionado) return;
-      const desplazamiento = e.clientX - inicioX;
-      if (Math.abs(desplazamiento) > 5) {
-        if (!arrastrando) {
-          arrastrando = true;
-          carrusel.setPointerCapture(e.pointerId);
-        }
-        e.preventDefault();
-        carrusel.scrollLeft = scrollInicial - desplazamiento;
-      }
+      posicionInicial = posicion;
+      ultimaPosicion = posicion;
+
     });
 
-    function detener() {
-      if (arrastrando) {
-        bloquearClick = true;
+    // Movimiento manual
+    carrusel.addEventListener('pointermove', function(e) {
+
+      if (!presionado) return;
+
+      const movimiento = e.clientX - inicioX;
+
+      if (Math.abs(movimiento) > umbralArrastre) {
+        arrastrando = true;
       }
+
+      if (!arrastrando) return;
+
+      posicion = posicionInicial - movimiento;
+
+      // Limitar el movimiento al recorrido disponible
+      posicion = Math.max(0, Math.min(posicion, distancia));
+
+      track.style.transform = `translateX(-${posicion}px)`;
+
+    });
+
+    // Finalizar arrastre
+    function finalizarArrastre() {
+
+      if (!presionado) return;
+
       presionado = false;
+
+      if (arrastrando) {
+
+        // Evitar que el clic se active después de arrastrar
+        carrusel.classList.add('arrastre-realizado');
+
+        setTimeout(() => {
+          carrusel.classList.remove('arrastre-realizado');
+        }, 100);
+
+      }
+
       arrastrando = false;
     }
-    carrusel.addEventListener('pointerup', detener);
-    carrusel.addEventListener('pointercancel', detener);
+
+    carrusel.addEventListener('pointerup', finalizarArrastre);
+    carrusel.addEventListener('pointercancel', finalizarArrastre);
+    carrusel.addEventListener('lostpointercapture', finalizarArrastre);
+
+    // Bloquear clic únicamente si hubo arrastre
     carrusel.addEventListener('click', function(e) {
-      if (bloquearClick) {
+
+      if (carrusel.classList.contains('arrastre-realizado')) {
         e.preventDefault();
         e.stopPropagation();
-        bloquearClick = false;
       }
+
     }, true);
+
+    // Evitar selección de imágenes durante el arrastre
+    carrusel.addEventListener('dragstart', function(e) {
+      if (automatico) e.preventDefault();
+    });
+
+    iniciarCarrusel();
+
+    // Ajustar al cambiar el tamaño de pantalla
+    let resizeTimer;
+
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(iniciarCarrusel, 200);
+    });
+
   });
 </script>

@@ -28,8 +28,8 @@
     border: 1px solid #bc2130;
     border-radius: 9px;
     padding: 3px 12px;
-    font-size: 24px;
-    font-weight: bold;
+    font-size: 20px;
+    font-weight: 500;
     line-height: 1.3;
   }
 
@@ -40,8 +40,8 @@
     border: 1px solid #bc2130;
     border-radius: 9px;
     padding: 3px 12px;
-    font-size: 14px;
-    font-weight: bold;
+    font-size: 12px;
+    font-weight: 500;
     line-height: 1.3;
   }
 
@@ -53,14 +53,25 @@
     border-radius: 9px;
     padding: 3px 12px;
     font-size: 14px;
-    font-weight: bold;
+    font-weight: 500;
     line-height: 1.3;
   }
 
   .badge-stock {
     display: inline-block;
-    color: #28a745;
-    background-color: #c8ebd0;
+    color: #008000;
+    background-color: #E0F5E6;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+
+  .badge-stock-red {
+    display: inline-block;
+    color: #bc2130;
+    background-color: #FFF5F5;
     border-radius: 9px;
     padding: 9px 12px;
     font-size: 12px;
@@ -70,8 +81,8 @@
 
   .badge-transito {
     display: inline-block;
-    color: #007bff;
-    background-color: #cde5ff;
+    color: #004A93;
+    background-color: #E1EEFF;
     border-radius: 9px;
     padding: 9px 12px;
     font-size: 12px;
@@ -327,7 +338,7 @@ $Entransito = $EnTransitoController->get();
   <!-- Product Info-->
   <div class="col-md-6">
     <div class="padding-top-2x mt-2 hidden-md-up"></div>
-    <h2 class="h1 mb-3 font-weight-bold"><?php echo $Obj->ProductoDescripcion; ?></h2>
+    <h2 class="h1 mb-3"><?php echo $Obj->ProductoDescripcion; ?></h2>
     <p class="font-weight-bold">CLAVE: <small class="font-weight-normal"><?php echo $Obj->ProductoCodigo; ?></small></p>
     <span class="h3 d-block"><img src="../../public/images/img_spl/marcas/<?php echo $Obj->MarcaDesripcion; ?>.jpg" width="30%" height="30%" /></span>
 
@@ -337,24 +348,24 @@ $Entransito = $EnTransitoController->get();
         if ($Obj->Descuento > 0) {
           if ($_SESSION['CurrencySite'] == 'USD') {
     ?>
-            <span class="h4 d-block">
+            <span class="h5 d-block">
               <p class="mb-0"><small>Precio de lista:</small></p>
               <p class="mb-0"><small><del>$<?php echo $Obj->ProductoPrecio ?> USD</del></small></p>
 
               <span class="badge-descuento mt-2 mb-2">-<?php echo $Obj->Descuento; ?>%</span>
 
               <p class="mb-0"><small>Tu precio con descuento:</small></p>
-              <p class="h1 mb-0 font-weight-bold" style="color: #bc2130;">$<?php echo bcdiv($Obj->ProductoPrecio - ($Obj->ProductoPrecio * ($Obj->Descuento / 100)), 1, 3); ?> USD</p>
+              <p class="h4 mb-0" style="color: #bc2130; font-weight: 500;">$<?php echo bcdiv($Obj->ProductoPrecio - ($Obj->ProductoPrecio * ($Obj->Descuento / 100)), 1, 3); ?> USD</p>
             </span>
           <?php } else { ?>
-            <span class="h4 d-block">
+            <span class="h5 d-block">
               <p class="mb-0"><small>Precio de lista:</small></p>
               <p class="mb-0"><small><del> $<?php echo  number_format(bcdiv(($Obj->ProductoPrecio * $_SESSION['Ecommerce-WS-CurrencyRate']), 1, 3), 3) ?> MXN</del></small></p>
 
               <span class="badge-descuento mt-2 mb-2">-<?php echo $Obj->Descuento; ?>%</span>
 
               <p class="mb-0"><small>Tu precio con descuento:</small></p>
-              <p class="h1 mb-0 font-weight-bold" style="color: #bc2130;">
+              <p class="h1 mb-0" style="color: #bc2130; font-weight: 500;">
                 <?php $PL = bcdiv($Obj->ProductoPrecio - ($Obj->ProductoPrecio * ($Obj->Descuento / 100)), 1, 3); ?>
                 $<?php echo number_format(bcdiv(($PL * $_SESSION['Ecommerce-WS-CurrencyRate']), 1, 3), 3); ?> MXN
                 </b>
@@ -362,7 +373,7 @@ $Entransito = $EnTransitoController->get();
             </span>
           <?php } ?>
         <?php } else { ?>
-          <span class="h4 d-block">
+          <span class="h5 d-block">
             <p class="mb-0"><small>Precio:</small></p>
             <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
               <p class="mb-0"><small>$<?php echo $Obj->ProductoPrecio ?> USD</small></p>
@@ -374,7 +385,7 @@ $Entransito = $EnTransitoController->get();
         }
       } else {
         ?>
-        <span class="h4 d-block">
+        <span class="h5 d-block">
           <span class="badge-sin-precio mt-2 mb-2">Producto especial, solicitar cotización a su ejecutivo de ventas</span>
         </span>
     <?php
@@ -387,7 +398,12 @@ $Entransito = $EnTransitoController->get();
       if (isset($_SESSION['Ecommerce-ClienteTipo'])) {
       ?>
         <div class="col-md-8">
-          <span class="badge-stock">Stock: <?php echo $Obj->ProductoExistencia; ?></span>
+          <span class="<?php echo $Obj->ProductoExistencia > 0 ? 'badge-stock' : 'badge-stock-red' ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" fill="currentColor" class="bi bi-circle-fill" viewBox="0 0 16 16">
+              <circle cx="8" cy="8" r="8" />
+            </svg>
+            <span class="ml-1">Stock: <?php echo $Obj->ProductoExistencia; ?></span>
+          </span>
           <?php
           if ($Entransito->count > 0) {
             $TotalTra = 0;
@@ -415,7 +431,12 @@ $Entransito = $EnTransitoController->get();
             }
             if ($TotalTra > 0) {
           ?>
-              <span class="badge-transito" data-container="body" data-html="true" data-toggle="popover" data-placement="right" data-trigger="hover" title="En tr&aacute;nsito" data-content="<?php echo '<table class=\'table table-striped table-sm\'> <thead><tr><th class=\'text-center\' scope=\'col\'>Cantidad</th><th class=\'text-center\' scope=\'col\'>Fecha estimada</th></tr></thead><tbody>' . $TextTra . '</tbody></table>'; ?>">En Tránsito: <?php echo $TotalTra; ?> </span>
+              <span class="badge-transito" data-container="body" data-html="true" data-toggle="popover" data-placement="right" data-trigger="hover" title="En tr&aacute;nsito" data-content="<?php echo '<table class=\'table table-striped table-sm\'> <thead><tr><th class=\'text-center\' scope=\'col\'>Cantidad</th><th class=\'text-center\' scope=\'col\'>Fecha estimada</th></tr></thead><tbody>' . $TextTra . '</tbody></table>'; ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-truck" viewBox="0 0 16 16">
+                  <path d="M0 3.5A1.5 1.5 0 0 1 1.5 2h9A1.5 1.5 0 0 1 12 3.5V5h1.02a1.5 1.5 0 0 1 1.17.563l1.481 1.85a1.5 1.5 0 0 1 .329.938V10.5a1.5 1.5 0 0 1-1.5 1.5H14a2 2 0 1 1-4 0H5a2 2 0 1 1-3.998-.085A1.5 1.5 0 0 1 0 10.5zm1.294 7.456A2 2 0 0 1 4.732 11h5.536a2 2 0 0 1 .732-.732V3.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .294.456M12 10a2 2 0 0 1 1.732 1h.768a.5.5 0 0 0 .5-.5V8.35a.5.5 0 0 0-.11-.312l-1.48-1.85A.5.5 0 0 0 13.02 6H12zm-9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2m9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2" />
+                </svg>
+                <span class="ml-1">En Tránsito: <?php echo $TotalTra; ?></span>
+              </span>
           <?php
             }
           }
@@ -428,7 +449,7 @@ $Entransito = $EnTransitoController->get();
         </span>
       </div>
 
-      <p class="text-muted text-justify mt-4"><?php echo $Obj->DescripcionLarga; ?></p>
+      <p class="text-muted text-justify mt-4 small"><?php echo $Obj->DescripcionLarga; ?></p>
 
       <?php if (!isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
         <p class="text-muted text-justify">Para comprar este producto <br><a href="../Login/">Inicia sesión aquí.</a></p>
