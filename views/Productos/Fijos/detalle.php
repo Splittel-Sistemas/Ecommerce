@@ -1,16 +1,235 @@
-<div class="row">
+<style>
+  .productos-carrusel {
+    width: 100%;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+
+  .productos-carrusel:active {
+    cursor: grabbing;
+  }
+
+  .productos-track {
+    display: flex;
+    width: max-content;
+    gap: 0;
+    transition: none;
+  }
+</style>
+<?php
+if (!class_exists("Connection")) {
+  include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Tools/Connection.php';
+}
+if (!class_exists("Functions_tools")) {
+  include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Tools/Functions_tools.php';
+}
+
+$tools = new Functions_tools();
+
+$connection = new Connection();
+$mysqli = $connection->conexion();
+
+$sql_result = $mysqli->query("SELECT
+    CASE WHEN msn.codigo IS NOT NULL
+      THEN 'configurable'
+      ELSE 'fijo'
+    END AS 'tipo',
+    CASE WHEN msn.codigo IS NOT NULL
+      THEN msn.codigo
+      ELSE cp.codigo 
+    END AS 'codigo',
+    CASE WHEN msn.codigo IS NOT NULL
+      THEN msn.desc_subcategoria
+      ELSE cp.desc_producto  
+    END AS 'descripcion',
+    CASE WHEN msn.codigo IS NOT NULL
+      THEN tpcte.t36_f003
+      ELSE cp.leyenda  
+    END AS 'leyenda',
+    CASE WHEN msn.codigo IS NOT NULL
+      THEN msn.descuento
+      ELSE cp.descuento_producto
+    END AS 'descuento',
+    CASE WHEN msn.codigo IS NOT NULL
+      THEN msn.folder_name
+      ELSE cp.img_principal
+    END AS 'imagen',
+    CASE WHEN msn.codigo IS NOT NULL
+      THEN 0
+      ELSE cp.precio
+    END AS 'precio'
+  FROM productos_relacionados pr
+  LEFT JOIN catalogo_productos cp 
+    ON pr.codigo = cp.codigo AND cp.activo = 'si' AND cp.existencia > 0 AND (cp.codigo_configurable='' OR cp.configurablefijo='si')
+  LEFT JOIN menu_subcategorias_n1 msn ON pr.codigo = msn.codigo AND msn.activo = 'si'
+  LEFT JOIN t36_productos_configurables_tiempo_entrega tpcte 
+    ON msn.codigo = tpcte.t36_f097 AND tpcte.t36_f002 = (
+      SELECT MAX(t36_f002)
+            FROM t36_productos_configurables_tiempo_entrega
+          WHERE t36_f097 = msn.codigo
+    )
+  WHERE pr.id_codigo = '" . $Obj->ProductoRelacionados . "' AND (cp.codigo IS NOT NULL OR msn.codigo IS NOT NULL) GROUP BY codigo");
+
+$arrayProductosRelacionados = [];
+while ($fila = $sql_result->fetch_assoc()) {
+  $descuento = $tools->CalcularDescuento($fila['descuento']);
+  $arrayProductosRelacionados[] = [
+    'tipo' => $fila['tipo'],
+    'codigo' => $fila['codigo'],
+    'descripcion' => $fila['descripcion'],
+    'imagen' => $fila['imagen'],
+    'precio' => $fila['precio'],
+    'descuento' => $descuento,
+    'leyenda' => $fila['leyenda']
+  ];
+}
+
+if (count($arrayProductosRelacionados) > 0) {
+?>
+  <div class="row">
+    <div class="col">
+      <h3>Productos Relacionados</h3>
+      <div class="productos-carrusel">
+        <div class="productos-track">
+          <?php
+          foreach ($arrayProductosRelacionados as $productoRelacionado) {
+            $sql_result = $mysqli->query("SELECT 
+                ROUND(SUM(t01.t01_f003)/COUNT(*),2) AS estrellas
+              FROM t01_comentarios_producto AS t01
+                LEFT JOIN login_cliente AS t02
+                      ON t01.IdCliente = t02.id_cliente
+              WHERE IdProducto = '" . $productoRelacionado['codigo'] . "' LIMIT 1");
+
+            $estrellas = $sql_result->fetch_assoc();
+            $estrellas = is_null($estrellas) || $estrellas == false ? 0 : $estrellas;
+
+            if ($productoRelacionado['tipo'] == 'fijo') {
+              $url = '/fibra-optica/views/Productos/fijos.php?id_prd=' . urlencode($productoRelacionado['codigo']) . '&nom=' . url_amigable($productoRelacionado['descripcion']);
+              $img = file_exists("../../public/images/img_spl/productos/" . $productoRelacionado['codigo'] . "/thumbnail/" . $productoRelacionado['imagen'])
+                ? "../../public/images/img_spl/productos/" . $productoRelacionado['codigo'] . "/thumbnail/" . $productoRelacionado['imagen']
+                : "../../public/images/img_spl/notfound.png";
+              $descripcion = $productoRelacionado['descripcion'];
+              $codigo = $productoRelacionado['codigo'];
+
+              $precioCalculado = $productoRelacionado['precio'] - ($productoRelacionado['precio'] * ($productoRelacionado['descuento'] / 100));
+              $precioUSD = number_format($precioCalculado, 3);
+              $precioMXN = number_format($precioCalculado * $_SESSION['Ecommerce-WS-CurrencyRate'], 3);
+            } else {
+              $url = "/fibra-optica/views/Productos/configurables.php?codigo=" . $productoRelacionado['codigo'];
+              $img = file_exists("../../public/images/img_spl/subsubcategorias/" . $productoRelacionado['imagen'] . ".jpg")
+                ? "../../public/images/img_spl/subsubcategorias/" . $productoRelacionado['imagen'] . ".jpg"
+                : "../../public/images/img_spl/notfound.png";
+
+              $descripcion = $productoRelacionado['descripcion'];
+              $codigo = 'Configuralo';
+              $precioCalculado = null;
+              $precioUSD = null;
+              $precioMXN = null;
+            }
+          ?>
+
+            <div class="product-card mr-2" style="width: 220px;">
+              <?php if ($productoRelacionado['tipo'] == 'fijo') {
+                echo $productoRelacionado['leyenda'] != null && $productoRelacionado['leyenda'] != '' ? '<div class="product-badge bg-danger">' . $productoRelacionado['leyenda'] . '</div>' : "";
+              } else {
+                echo $productoRelacionado['leyenda'] != null && $productoRelacionado['leyenda'] != '' ? '<div class="product-badge bg-success">' . $productoRelacionado['leyenda'] . '</div>' : "";
+              }
+              ?>
+
+              <div class="rating-stars">
+                <?php
+                for ($i = 0; $i < 5; $i++) {
+                  if ($i < $estrellas) {
+                ?>
+                    <i class="icon-star filled"></i>
+                  <?php } else { ?>
+                    <i class="icon-star"></i>
+                <?php }
+                }
+                ?>
+              </div>
+              <a class="product-thumb" href="<?php echo $url ?>">
+                <img src="<?php echo $img; ?>" alt="<?php echo $descripcion; ?>">
+              </a>
+              <div class="product-card-body">
+                <div class="product-category"><a href="<?php echo $url; ?>"><?php echo $codigo; ?></a></div>
+                <h3 class="product-title mb-1" style="height:60px;"><a href="<?php echo $url ?>"><?php echo $descripcion; ?></a></h3>
+                <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
+                  <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
+                    <?php if ($productoRelacionado['descuento'] > 0 && $precioUSD > 0) { ?>
+                      <span class="d-block">
+                        <p class="mb-0" style="font-size: 1rem;"><small>Precio de lista:</small></p>
+                        <p class="mb-0" style="font-size: 1rem;"><small><del>$<?php echo number_format($productoRelacionado['precio'], 3); ?> USD</del></small></p>
+
+                        <span class="badge-descuento-relacionado mt-2 mb-2">-<?php echo $productoRelacionado['descuento']; ?>%</span>
+
+                        <p class="mb-0" style="font-size: 1rem;"><small>Tu precio con descuento:</small></p>
+                        <p class="h6 mb-0 font-weight-bold" style="color: #bc2130;">$<?php echo $precioUSD; ?> USD</p>
+                      </span>
+                    <?php } elseif ($precioUSD > 0) { ?>
+                      <span class="d-block mt-5 mb-5">
+                        <p class="mb-0" style="font-size: 1rem;"><small>Precio:</small></p>
+                        <p class="mb-0" style="font-size: 1rem;"><small>$<?php echo $precioUSD; ?> USD</small></p>
+                      </span>
+                    <?php } elseif ($productoRelacionado['tipo'] == 'configurable') { ?>
+                      <span class="h2 d-block mt-5 mb-5"><img class="mt-3" src="../../public/images/img_spl/marcas/optronics1.png" /></span>
+                    <?php } ?>
+                  <?php } else { ?>
+                    <?php if ($productoRelacionado['descuento'] > 0 && $precioMXN > 0) { ?>
+                      <span class="d-block">
+                        <p class="mb-0" style="font-size: 1rem;"><small>Precio de lista:</small></p>
+                        <p class="mb-0" style="font-size: 1rem;"><small><del>$<?php echo number_format($productoRelacionado['precio'] * $_SESSION['Ecommerce-WS-CurrencyRate'], 3) ?> MXN</del></small></p>
+
+                        <span class="badge-descuento-relacionado mt-2 mb-2">-<?php echo $productoRelacionado['descuento']; ?>%</span>
+
+                        <p class="mb-0" style="font-size: 1rem;"><small>Tu precio con descuento:</small></p>
+                        <p class="h6 mb-0 font-weight-bold" style="color: #bc2130;">$<?php echo $precioMXN; ?> MXN</p>
+                      </span>
+                    <?php } elseif ($precioMXN > 0) { ?>
+                      <span class="d-block mt-5 mb-5">
+                        <p class="mb-0" style="font-size: 1rem;"><small>Precio:</small></p>
+                        <p class="mb-0" style="font-size: 1rem;"><small>$<?php echo $precioMXN; ?> MXN</small></p>
+                      </span>
+                    <?php } elseif ($productoRelacionado['tipo'] == 'configurable') { ?>
+                      <span class="h2 d-block mt-5 mb-5"><img class="mt-3" src="../../public/images/img_spl/marcas/optronics1.png" /></span>
+                    <?php } ?>
+                  <?php } ?>
+                <?php } ?>
+              </div>
+              <div class="product-button-group">
+                <input type="hidden" name="ProductoCantidad-<?php echo $codigo; ?>" id="ProductoCantidad-<?php echo $codigo; ?>" value="1">
+                <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
+                  <?php if ($productoRelacionado['tipo'] == 'fijo') { ?>
+                    <a class="product-button" href="javascript:(0)" descuento="<?php echo $productoRelacionado['descuento']; ?>" codigo="<?php echo $codigo; ?>" onclick="AgregarArticulo(this)"><i class="icon-shopping-cart"></i><span>Agregar a carrito</span></a>
+                  <?php } else { ?>
+                    <a class="product-button" href="<?php echo $url; ?>"><i class="icon-shopping-cart"></i><span>Agregar a carrito</span></a>
+                  <?php } ?>
+                <?php } else { ?>
+                  <a class="product-button" href="../Login/"><i class="icon-shopping-cart"></i><span>Agregar a carrito</span></a>
+                <?php } ?>
+              </div>
+            </div>
+          <?php } ?>
+        </div>
+      </div>
+    </div>
+  </div>
+<?php } ?>
+
+<div class="row mt-5">
   <div class="col-lg-12 col-md-8 order-md-2">
-    <hr class="margin-bottom-1x">
     <ul class="nav nav-tabs justify-content-center" role="tablist">
       <li class="nav-item"><a class="nav-link active" href="#inf1" data-toggle="tab" role="tab">Descripción</a></li>
       <li class="nav-item"><a class="nav-link" href="#inf2" data-toggle="tab" role="tab">Información adicional</a></li>
-      <li class="nav-item"><a class="nav-link" href="#inf3" data-toggle="tab" role="tab">Relacionados</a></li>
       <li class="nav-item"><a class="nav-link" href="#inf4" data-toggle="tab" role="tab">Comentarios</a></li>
       <?php
-        $fichero_360 = "../../public/images/img_spl/productos/".$Obj->ProductoCodigo."/360/".$Obj->ProductoCodigo.".html";
-        if (file_exists($fichero_360)) {
+      $fichero_360 = "../../public/images/img_spl/productos/" . $Obj->ProductoCodigo . "/360/" . $Obj->ProductoCodigo . ".html";
+      if (file_exists($fichero_360)) {
       ?>
-      <li class="nav-item"><a class="nav-link" href="#inf5" data-toggle="tab" role="tab">360</a></li>
+        <li class="nav-item"><a class="nav-link" href="#inf5" data-toggle="tab" role="tab">360</a></li>
       <?php } ?>
     </ul>
     <div class="tab-content">
@@ -20,187 +239,98 @@
           <div class="gutter-sizer"></div>
           <div class="grid-sizer"></div>
           <?php
-            $dirname = "../../public/images/img_spl/productos/".$Obj->ProductoCodigo."/descripcion/";
-            $images = glob($dirname."*.jpg");
-            foreach($images as $image) {
+          $dirname = "../../public/images/img_spl/productos/" . $Obj->ProductoCodigo . "/descripcion/";
+          $images = glob($dirname . "*.jpg");
+          foreach ($images as $image) {
           ?>
-          <div class="grid-item gallery-item" style="position: absolute; left: 0px; top: 0px;">
-            <a href="<?php echo $image ?>" data-size="1000x667">
-              <img src="<?php echo $image ?>" alt="Image">
-            </a>        
-          </div>
+            <div class="grid-item gallery-item" style="position: absolute; left: 0px; top: 0px;">
+              <a href="<?php echo $image ?>" data-size="1000x667">
+                <img src="<?php echo $image ?>" alt="Image">
+              </a>
+            </div>
           <?php } ?>
         </div>
       </div>
       <!-- Información adicional -->
-      <div class="tab-pane fade" id="inf2" role="tabpanel">       					
+      <div class="tab-pane fade" id="inf2" role="tabpanel">
         <div class="gallery-wrapper" data-pswp-uid="2">
           <?php
-            $dirname = "../../public/images/img_spl/productos/".$Obj->ProductoCodigo."/adicional/";
-            $images = glob($dirname."*.jpg");
-            foreach($images as $image) {
+          $dirname = "../../public/images/img_spl/productos/" . $Obj->ProductoCodigo . "/adicional/";
+          $images = glob($dirname . "*.jpg");
+          foreach ($images as $image) {
           ?>
-          <div class="gallery-item">
-            <a href="<?php echo $image ?>" data-size="1000x617">
-              <img src="<?php echo $image ?>" alt="--">
-            </a>
-          </div>
-          <?php } ?>  
+            <div class="gallery-item">
+              <a href="<?php echo $image ?>" data-size="1000x617">
+                <img src="<?php echo $image ?>" alt="--">
+              </a>
+            </div>
+          <?php } ?>
         </div>
-      </div>
-      <!-- Relacionados -->
-      <div class="tab-pane fade" id="inf3" role="tabpanel">
-        <div class="table-responsive">
-          <table class="table">
-            <thead class="thead-default">
-              <tr>
-                <th class="text-center" style="width: 10%;">Imagen</th>
-                <th class="text-center" style="width: 10%;">Clave</th>
-                <th class="text-center" style="width: 50%;">Descripción</th>
-              <?php if(isset($_SESSION['Ecommerce-ClienteNombre'])){?>
-                <th class="text-center" style="width: 10%;">Precio</th>
-                <th class="text-center" style="width: 10%;">Stock</th>
-              <?php }?>
-                <th class="text-center" style="width: 10%;">Agregar</th>
-              </tr>
-            </thead>
-            <tbody>
-            <?php 
-              if (!class_exists("RelacionadosController")) {
-                include $_SERVER["DOCUMENT_ROOT"].'/fibra-optica/models/Productos/Relacionados.Controller.php';
-              }
-              $RelacionadosController = new RelacionadosController();
-              $RelacionadosController->filter = "WHERE tipo='fijo' AND id_codigo = '".$Obj->ProductoRelacionados."' ";
-              $RelacionadosController->order = "";
-              $ResultProductosRelacionados = $RelacionadosController->GetFijos();
-              if($ResultProductosRelacionados->count > 0){
-                foreach ($ResultProductosRelacionados->records as $key => $ProductoRelacionado) {
-                  $ProductoController->filter = "WHERE codigo = '".$ProductoRelacionado->Codigo."' AND activo = 'si' ";
-                  $Obj_ = $ProductoController->GetBy();
-                  $imgUrl = file_exists("../../public/images/img_spl/productos/".$Obj_->Codigo."/thumbnail/".$Obj_->ImgPrincipal."") 
-                            ? "../../public/images/img_spl/productos/".$Obj_->Codigo."/thumbnail/".$Obj_->ImgPrincipal."" 
-                            : $_SESSION['Ecommerce-ImgNotFound1'];
-
-            ?>
-            <tr>
-              <td scope="row" class="text-center align-middle">
-                <a href="fijos.php?id_prd=<?php echo $Obj_->Codigo?>"><img  src="<?php echo $imgUrl; ?>" /></a>
-              </td>
-              <td class="text-center align-middle"><span class="styleClave"><?php echo $Obj_->Codigo; ?></span></td>
-              <td class="text-center align-middle"><?php echo $Obj_->Descripcion; ?></td>
-              <?php if(isset($_SESSION['Ecommerce-ClienteNombre'])){
-                 if($_SESSION['CurrencySite']=='USD'){
-                ?>
-              <td class="text-center align-middle">$<?php echo bcdiv($Obj_->Precio-($Obj_->Precio*($Obj_->Descuento/100)),1,3); ?> USD</td>
-              <?php 
-                 }else{
-                    $PL1=bcdiv($Obj_->Precio-($Obj_->Precio*($Obj_->Descuento/100)),1,3);
-                  ?>
-                   <td class="text-center align-middle">$<?php echo number_format(bcdiv(($PL1*$_SESSION['Ecommerce-WS-CurrencyRate']),1,3),3); ?> MXN</td>
-                <?php
-                }
-                 ?>
-                 <td class="text-center align-middle"><?php echo $Obj_->Existencia; ?></td>
-              <?php
-              }
-              ?>
-              <td class="text-center align-middle">
-                <input type="hidden" name="ProductoCantidad-<?php echo $Obj_->Codigo;?>" id="ProductoCantidad-<?php echo $Obj_->Codigo;?>" value="1">
-             
-             
-                <?php if(isset($_SESSION['Ecommerce-ClienteKey'])){ ?>
-                     <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" descuento="<?php echo $Obj_->Descuento ?>" codigo="<?php echo $Obj_->Codigo;?>" onclick="AgregarArticulo(this)">
-                  <i class="icon-shopping-cart"></i> 
-                </button>                <?php }else{ ?>
-                <a class="product-button" href="../Login/" >      <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" descuento="<?php echo $Obj_->Descuento ?>" codigo="<?php echo $Obj_->Codigo;?>" >
-                  <i class="icon-shopping-cart"></i> 
-                </button> </a>
-                <?php } ?>
-             
-             
-              </td>
-            </tr>
-            <?php 
-                }
-              } 
-            ?>
-             <?php 
-              if (!class_exists("RelacionadosController")) {
-                include $_SERVER["DOCUMENT_ROOT"].'/fibra-optica/models/Productos/Relacionados.Controller.php';
-              }
-              $RelacionadosController = new RelacionadosController();
-              $RelacionadosController->filter = "WHERE tipo='conf' AND id_codigo = '".$Obj->ProductoRelacionados."' ";
-              $RelacionadosController->order = "";
-              $ResultProductosRelacionados = $RelacionadosController->GetFijos();
-              
-              if($ResultProductosRelacionados->count > 0){
-                foreach ($ResultProductosRelacionados->records as $key => $ProductoRelacionado) {
-                   $SubcategoriasN1Controller = new SubcategoriasN1Controller();
-                    $SubcategoriasN1Controller->filter = "WHERE codigo = '".$ProductoRelacionado->Codigo."' AND activo='si' ";
-                    $ResultSubcategoriasN1Controller = $SubcategoriasN1Controller->get();
-
-                    if($ResultSubcategoriasN1Controller->count > 0){
-                    foreach ($ResultSubcategoriasN1Controller->records as $key => $subcategoria) {
-                      $ConfiguracionPath = $subcategoria->Configuracion == 1 
-                      ? "../Productos/configurables.php?codigo=".$subcategoria->Configuracion." " : "#";
-
-                      $imgUrl = file_exists(("../../public/images/img_spl/subsubcategorias/".$subcategoria->FolderName.".jpg")) 
-                      ? "../../public/images/img_spl/subsubcategorias/".$subcategoria->FolderName.".jpg" 
-                      : "../../public/images/img_spl/notfound1.png"; 
-
-            ?>
-            <tr>
-              <td scope="row" class="text-center align-middle">
-                <a href="configurables.php?codigo=<?php echo $subcategoria->Codigo?>"><img  src="<?php echo $imgUrl; ?>" /></a>
-              </td>
-              <td class="text-center align-middle"><span class="styleClave"><?php ?></span></td>
-              <td class="text-center align-middle"><?php echo $subcategoria->Descripcion; ?></td>
-              <?php if(isset($_SESSION['Ecommerce-ClienteNombre'])){
-                ?>
-                 <td class="text-center align-middle"></td>
-                 <td class="text-center align-middle"></td>
-              <?php
-              }
-              ?>
-              <td class="text-center align-middle">
-        
-             
-                <?php if(isset($_SESSION['Ecommerce-ClienteKey'])){ ?>
-                     <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" onclick="window.location.href='configurables.php?codigo=<?php echo $subcategoria->Codigo?>'">
-                  Configúralo
-                </button>                <?php }else{ ?>
-                <a class="product-button" href="../Login/" >      <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" descuento="<?php echo $Obj_->Descuento ?>" codigo="<?php echo $Obj_->Codigo;?>" >
-                  <i class="icon-shopping-cart"></i> 
-                </button> </a>
-                <?php } ?>
-             
-             
-              </td>
-            </tr>
-            <?php 
-                    }
-                  }
-                }
-              } 
-            ?>
-            </tbody>
-          </table>
-        </div>  
       </div>
       <!-- Comentarios -->
       <div class="tab-pane fade" id="inf4" role="tabpanel">
-        <?php include $_SERVER["DOCUMENT_ROOT"].'/fibra-optica/views/Productos/Informacion/Comentarios/index.php'; ?>
+        <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Productos/Informacion/Comentarios/index.php'; ?>
       </div>
       <?php
-        $fichero_360 = "../../public/images/img_spl/productos/".$Obj->ProductoCodigo."/360/".$Obj->ProductoCodigo.".html";
-        if (file_exists($fichero_360)) {
-        ?>
-      <div class="tab-pane fade show " id="inf5" role="tabpanel">
-        <iframe height="500px" src="<?php echo $fichero_360;?>"></iframe>              
-      </div>
+      $fichero_360 = "../../public/images/img_spl/productos/" . $Obj->ProductoCodigo . "/360/" . $Obj->ProductoCodigo . ".html";
+      if (file_exists($fichero_360)) {
+      ?>
+        <div class="tab-pane fade show " id="inf5" role="tabpanel">
+          <iframe height="500px" src="<?php echo $fichero_360; ?>"></iframe>
+        </div>
       <?php
       }
       ?>
     </div>
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const carrusel = document.querySelector('.productos-carrusel');
+    if (!carrusel) return;
+    let presionado = false;
+    let arrastrando = false;
+    let inicioX = 0;
+    let scrollInicial = 0;
+    let bloquearClick = false;
+
+    carrusel.addEventListener('pointerdown', function(e) {
+      if (e.button !== 0) return;
+      presionado = true;
+      arrastrando = false;
+      bloquearClick = false;
+      inicioX = e.clientX;
+      scrollInicial = carrusel.scrollLeft;
+    });
+    carrusel.addEventListener('pointermove', function(e) {
+      if (!presionado) return;
+      const desplazamiento = e.clientX - inicioX;
+      if (Math.abs(desplazamiento) > 5) {
+        if (!arrastrando) {
+          arrastrando = true;
+          carrusel.setPointerCapture(e.pointerId);
+        }
+        e.preventDefault();
+        carrusel.scrollLeft = scrollInicial - desplazamiento;
+      }
+    });
+
+    function detener() {
+      if (arrastrando) {
+        bloquearClick = true;
+      }
+      presionado = false;
+      arrastrando = false;
+    }
+    carrusel.addEventListener('pointerup', detener);
+    carrusel.addEventListener('pointercancel', detener);
+    carrusel.addEventListener('click', function(e) {
+      if (bloquearClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        bloquearClick = false;
+      }
+    }, true);
+  });
+</script>

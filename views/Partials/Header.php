@@ -492,7 +492,12 @@ try {
               <button type="submit"><i class="icon-search"></i></button></span>
             <input class="form-control search" movil="0" id="search-0" type="search" placeholder="Buscar producto..." autocomplete="off" onfocus="Buscador(this)" onpaste="Buscador(this)" onkeyup="Buscador(this)">
             <div class="row col-12 " id="SearchResult" style="position: absolute; z-index: 100; display:none;">
-
+              <div class="row">
+                <div class="col-12">
+                  <div id="panelResultados" class="live-search-panel" style="display:none;">
+                  </div>
+                </div>
+              </div>
             </div>
           </form>
         </div>
@@ -704,7 +709,12 @@ try {
           </span>
           <input class="form-control search" movil="1" name="search" id="search-1" type="search" placeholder="Buscar producto..." autocomplete="off" onfocus="BuscarProductos(this)" onkeyup="BuscarProductos(this)">
           <div class="row col" id="SearchResultMovil" style="position: absolute; z-index: 100; display:none;">
-
+            <div class="row">
+              <div class="col-12">
+                <div id="panelResultados" class="live-search-panel" style="display:none;">
+                </div>
+              </div>
+            </div>
           </div>
         </form>
       </div>

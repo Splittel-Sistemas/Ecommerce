@@ -33,6 +33,18 @@
     line-height: 1.3;
   }
 
+  .badge-descuento-relacionado {
+    display: inline-block;
+    color: #bc2130;
+    background-color: #FFF5F5;
+    border: 1px solid #bc2130;
+    border-radius: 9px;
+    padding: 3px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.3;
+  }
+
   .badge-sin-precio {
     display: inline-block;
     color: #bc2130;
