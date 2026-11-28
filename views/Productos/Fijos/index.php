@@ -336,7 +336,6 @@ $Entransito = $EnTransitoController->get();
   </div>
   <!-- Product Info-->
   <div class="col-md-6">
-    <div class="padding-top-2x mt-2 hidden-md-up"></div>
     <h2 class="h1 mb-3"><?php echo $Obj->ProductoDescripcion; ?></h2>
     <p class="font-weight-bold">CLAVE: <span class="font-weight-normal"><?php echo $Obj->ProductoCodigo; ?></span></p>
     <span class="h3 d-block"><img src="../../public/images/img_spl/marcas/<?php echo $Obj->MarcaDesripcion; ?>.jpg" width="30%" height="30%" /></span>
