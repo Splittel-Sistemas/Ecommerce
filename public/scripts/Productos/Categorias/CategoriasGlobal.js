@@ -501,9 +501,9 @@ var existEcommerce_ = function (Codigo, soloGabinete = false) {
         // agregar descricpión larga
         DescripcionLarga.innerHTML = resultResponse.DescripcionLarga
         if (resultResponse.DescripcionCeo) {
-          Descripcion_CEO.innerHTML = resultResponse.DescripcionCeo.replace(/(?:\r\n|\r|\n)/g, '<br>');
+          //Descripcion_CEO.innerHTML = resultResponse.DescripcionCeo.replace(/(?:\r\n|\r|\n)/g, '<br>');
         } else {
-          Descripcion_CEO.innerHTML = '';
+          //Descripcion_CEO.innerHTML = '';
         }
         if (resultResponse.ProductoDescripcion) {
           DescPrdConf.innerHTML = resultResponse.ProductoDescripcion.replace(/(?:\r\n|\r|\n)/g, '<br>');
@@ -1016,7 +1016,9 @@ var CalcularPrecio = function (url, data) {
         }
         document.getElementById('CostoProducto').value = response.precioNormal;
         document.getElementById('Costo').innerHTML = mostrarPrecio;
-        document.getElementById('leyenda-span').remove();
+        if (document.getElementById('leyenda-span')) {
+          document.getElementById('leyenda-span').remove();
+        }
       } else {
         if (response.ErrorCode == 1001) { //Forzar Error Personalizado Desde el Stored
           ProductoEspecialPersonalizado(response)

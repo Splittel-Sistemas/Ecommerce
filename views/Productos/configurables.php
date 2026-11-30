@@ -197,7 +197,7 @@
       </div>
       <!-- Product Info-->
       <div class="col-md-6">
-        <h4 class="h1 mb-3" id="DscProductoConfigurable"></h4>
+        <h4 class="h1 mb-3" id="DscProductoConfigurable" descripcion="<?php echo $Obj->SubcategoriaN1Descripcion; ?>"></h4>
         <p class="font-weight-bold">CLAVE: <span class="font-weight-normal" id="Clave"></span></p>
         <span class="h3 d-block"><img src="../../public/images/img_spl/marcas/optronics.jpg" width="30%" height="30%" /></span>
         <div id="leyenda" class="col-12">
@@ -260,10 +260,6 @@
         </div>
 
         <?php if (!isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
-          <br>
-          <br>
-          <br>
-
           <p class="text-muted text-justify">Para comprar este producto
             <a href="../Login/">inicia sesión aquí.</a>
           </p>
@@ -274,30 +270,15 @@
 
   </div>
 
-  <div class="container padding-bottom-3x mb-2">
-    <div class="row">
-      <div class="col-lg-1 col-md-8 order-md-2">
-      </div>
-      <div class="col-lg-10 col-md-8 order-md-2">
-        <p class="text-muted text-justify" id="descripcionCEO">
-
-        </p>
-      </div>
-      <div class="col-lg-1 col-md-8 order-md-2">
-      </div>
-    </div>
-  </div>
+  
   <!-- Product Details-->
   <div class="container padding-bottom-3x mb-2">
     <div class="row">
       <div class="col-lg-12 col-md-8 order-md-2">
-        <hr class="margin-bottom-1x">
         <ul class="nav nav-tabs justify-content-center" role="tablist">
           <li class="nav-item"><a class="nav-link active" href="#description" data-toggle="tab" role="tab">Descripción</a></li>
           <li class="nav-item"><a class="nav-link" href="#adicional" data-toggle="tab" role="tab">Información adicional</a></li>
-          <li class="nav-item"><a class="nav-link" href="#inf3" data-toggle="tab" role="tab">Relacionados</a></li>
           <li class="nav-item"><a class="nav-link" href="#inf4" data-toggle="tab" role="tab">Comentarios</a></li>
-          <!-- <li class="nav-item"><a class="nav-link" href="#inf5" data-toggle="tab" role="tab">360</a></li> -->
         </ul>
         <div class="tab-content">
           <div class="tab-pane fade show active" id="description" role="tabpanel">
@@ -306,139 +287,9 @@
           <div class="tab-pane fade" id="adicional" role="tabpanel">
             <!-- inclusion de información necesaria adicional del producto mediante JavaScript -->
           </div>
-          <div class="tab-pane fade" id="inf3" role="tabpanel">
-            <div class="table-responsive">
-              <table class="table">
-                <thead class="thead-default">
-                  <tr>
-                    <th class="text-center" style="width: 10%;">Imagen</th>
-                    <th class="text-center" style="width: 10%;">Clave</th>
-                    <th class="text-center" style="width: 50%;">Descripción</th>
-                    <?php if (isset($_SESSION['Ecommerce-ClienteNombre'])) { ?>
-                      <th class="text-center" style="width: 10%;">Precio</th>
-                      <th class="text-center" style="width: 10%;">Stock</th>
-                    <?php } ?>
-                    <th class="text-center" style="width: 10%;">Agregar</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <?php
-                  if (!class_exists("RelacionadosController")) {
-                    include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Productos/Relacionados.Controller.php';
-                  }
-                  $RelacionadosController = new RelacionadosController();
-                  $RelacionadosController->filter = "WHERE tipo='fijo' AND id_codigo = '" . $Obj->ProductosRelacionados . "' ";
-                  $RelacionadosController->order = "";
-                  $ResultProductosRelacionados = $RelacionadosController->Configurables();
-                  if ($ResultProductosRelacionados->count > 0) {
-                    foreach ($ResultProductosRelacionados->records as $key => $ProductoRelacionado) {
-                      $ProductoController = new ProductoController();
-                      $ProductoController->filter = "WHERE codigo = '" . $ProductoRelacionado->Codigo . "' AND activo = 'si' ";
-                      $Obj_ = $ProductoController->GetBy();
-                      $imgUrl = file_exists("../../public/images/img_spl/productos/" . $Obj_->Codigo . "/thumbnail/" . $Obj_->ImgPrincipal . "")
-                        ? "../../public/images/img_spl/productos/" . $Obj_->Codigo . "/thumbnail/" . $Obj_->ImgPrincipal . ""
-                        : $_SESSION['Ecommerce-ImgNotFound1'];
-
-                  ?>
-                      <tr>
-                        <td scope="row" class="text-center align-middle">
-                          <a href="fijos.php?id_prd=<?php echo $Obj_->Codigo ?>"><img src="<?php echo $imgUrl; ?>" /></a>
-                        </td>
-                        <td class="text-center align-middle"><span class="styleClave"><?php echo $Obj_->Codigo; ?></span></td>
-                        <td class="text-center align-middle"><?php echo $Obj_->Descripcion; ?></td>
-                        <?php if (isset($_SESSION['Ecommerce-ClienteNombre'])) { ?>
-                          <td class="text-center align-middle">$<?php echo bcdiv($Obj_->Precio - ($Obj_->Precio * ($Obj_->Descuento / 100)), 1, 3); ?> USD</td>
-                          <td class="text-center align-middle"><?php echo $Obj_->Existencia; ?></td>
-                        <?php } ?>
-                        <td class="text-center align-middle">
-                          <input type="hidden" name="ProductoCantidad-<?php echo $Obj_->Codigo; ?>" id="ProductoCantidad-<?php echo $Obj_->Codigo; ?>" value="1">
-
-                          <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
-                            <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" descuento="<?php echo $Obj_->Descuento ?>" codigo="<?php echo $Obj_->Codigo; ?>" onclick="AgregarArticulo(this)">
-                              <i class="icon-shopping-cart"></i>
-                            </button> <?php } else { ?>
-                            <a class="product-button" href="../Login/"> <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" descuento="<?php echo $Obj_->Descuento ?>" codigo="<?php echo $Obj_->Codigo; ?>">
-                                <i class="icon-shopping-cart"></i>
-                              </button> </a>
-                          <?php } ?>
-
-
-
-                        </td>
-                      </tr>
-                  <?php
-                    }
-                  }
-                  ?>
-                  <?php
-                  if (!class_exists("RelacionadosController")) {
-                    include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Productos/Relacionados.Controller.php';
-                  }
-                  $RelacionadosController = new RelacionadosController();
-                  $RelacionadosController->filter = "WHERE tipo='conf' AND id_codigo = '" . $Obj->ProductosRelacionados . "' ";
-                  $RelacionadosController->order = "";
-                  $ResultProductosRelacionados = $RelacionadosController->GetFijos();
-
-                  if ($ResultProductosRelacionados->count > 0) {
-                    foreach ($ResultProductosRelacionados->records as $key => $ProductoRelacionado) {
-                      $SubcategoriasN1Controller = new SubcategoriasN1Controller();
-                      $SubcategoriasN1Controller->filter = "WHERE codigo = '" . $ProductoRelacionado->Codigo . "' AND activo='si' ";
-                      $ResultSubcategoriasN1Controller = $SubcategoriasN1Controller->get();
-
-                      if ($ResultSubcategoriasN1Controller->count > 0) {
-                        foreach ($ResultSubcategoriasN1Controller->records as $key => $subcategoria) {
-                          $ConfiguracionPath = $subcategoria->Configuracion == 1
-                            ? "../Productos/configurables.php?codigo=" . $subcategoria->Configuracion . " " : "#";
-
-                          $imgUrl = file_exists(("../../public/images/img_spl/subsubcategorias/" . $subcategoria->FolderName . ".jpg"))
-                            ? "../../public/images/img_spl/subsubcategorias/" . $subcategoria->FolderName . ".jpg"
-                            : "../../public/images/img_spl/notfound1.png";
-
-                  ?>
-                          <tr>
-                            <td scope="row" class="text-center align-middle">
-                              <a href="configurables.php?codigo=<?php echo $subcategoria->Codigo ?>"><img src="<?php echo $imgUrl; ?>" /></a>
-                            </td>
-                            <td class="text-center align-middle"><span class="styleClave"><?php ?></span></td>
-                            <td class="text-center align-middle"><?php echo $subcategoria->Descripcion; ?></td>
-                            <?php if (isset($_SESSION['Ecommerce-ClienteNombre'])) {
-                            ?>
-                              <td class="text-center align-middle"></td>
-                              <td class="text-center align-middle"></td>
-                            <?php
-                            }
-                            ?>
-                            <td class="text-center align-middle">
-
-
-                              <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
-                                <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" onclick="window.location.href='configurables.php?codigo=<?php echo $subcategoria->Codigo ?>'">
-                                  Configúralo
-                                </button> <?php } else { ?>
-                                <a class="product-button" href="../Login/"> <button style="background-color: #bc2130;" class="btn btn-primary btn-block m-0" descuento="<?php echo $Obj_->Descuento ?>" codigo="<?php echo $Obj_->Codigo; ?>">
-                                    <i class="icon-shopping-cart"></i>
-                                  </button> </a>
-                              <?php } ?>
-
-
-                            </td>
-                          </tr>
-                  <?php
-                        }
-                      }
-                    }
-                  }
-                  ?>
-                </tbody>
-              </table>
-            </div>
-          </div>
           <div class="tab-pane fade" id="inf4" role="tabpanel">
             <!-- Reviews-->
             <?php include  $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Productos/Informacion/Comentarios/index.php'; ?>
-          </div>
-          <div class="tab-pane fade show " id="inf5" role="tabpanel">
-            <!-- <iframe height="500px" src="../../public/images/img_spl/productos/OPEFEMPANU04001/360/PRUEBAOKOKOK.html"></iframe>  -->
           </div>
         </div>
       </div>

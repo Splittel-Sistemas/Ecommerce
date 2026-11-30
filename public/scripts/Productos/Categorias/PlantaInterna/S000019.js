@@ -250,7 +250,7 @@ var DistribuidoresPreconectorizados_ = function(TipoDistribuidor){
       }
       CalcularPrecio("../../models/Productos/Distribuidores/Preconectorizados/PreconectorizadoCalcularPrecio.Route.php", data)
       // Registrar descripción 
-      let DescripcionProducto = document.getElementById('descripcion-producto-configurable')
+      let DescripcionProducto = document.getElementById('DscProductoConfigurable')
       let Descripcion = DescripcionProducto.getAttribute('descripcion')+" con "+CantidadPigtails.value+" Pigtails "+TipoAcoplador.value+" "+TipoFibraDescripcion
       NombreProductoConfigurable(CodigoGenerado, Descripcion)
       DescPrdConf.innerHTML=Descripcion
