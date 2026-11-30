@@ -198,7 +198,7 @@
       <!-- Product Info-->
       <div class="col-md-6">
         <h4 class="h1 mb-3" id="DscProductoConfigurable" descripcion="<?php echo $Obj->SubcategoriaN1Descripcion; ?>"></h4>
-        <p class="font-weight-bold">CLAVE: <span class="font-weight-normal" id="Clave"></span></p>
+        <p class="font-weight-bold" style="font-size: 14px;">CLAVE: <span class="font-weight-normal" id="Clave"></span></p>
         <span class="h3 d-block"><img src="../../public/images/img_spl/marcas/optronics.jpg" width="30%" height="30%" /></span>
         <div id="leyenda" class="col-12">
           <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
@@ -225,7 +225,8 @@
         </div>
         <p class="mt-3 text-muted text-justify col-md-8" id="add-lote"></p>
         <input type="hidden" id="CostoProducto">
-        <p class="mt-3 text-muted text-justify small" id="descripcionLarga"></p>
+        <div class="col-md-12 text-justify" style="font-size: 14px;" id="descripcionLarga">
+        </div>
         <input type="hidden" id="Cable" name="Cable" value="<?php echo $Obj->SubcategoriaN1Codigo; ?>">
         <?php
         $FileUbicacionTemplate = $Obj->CategoriaFolderName . '/' . $Obj->SubcategoriaFolderName;
@@ -260,9 +261,13 @@
         </div>
 
         <?php if (!isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
-          <p class="text-muted text-justify">Para comprar este producto
-            <a href="../Login/">inicia sesión aquí.</a>
-          </p>
+          <div class="row">
+            <div class="col">
+              <p class="text-muted text-justify">Para comprar este producto
+                <a href="../Login/">inicia sesión aquí.</a>
+              </p>
+            </div>
+          </div>
         <?php } ?>
 
       </div>
@@ -270,7 +275,7 @@
 
   </div>
 
-  
+
   <!-- Product Details-->
   <div class="container padding-bottom-3x mb-2">
     <div class="row">

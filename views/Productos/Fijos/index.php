@@ -337,7 +337,7 @@ $Entransito = $EnTransitoController->get();
   <!-- Product Info-->
   <div class="col-md-6">
     <h2 class="h1 mb-3"><?php echo $Obj->ProductoDescripcion; ?></h2>
-    <p class="font-weight-bold">CLAVE: <span class="font-weight-normal"><?php echo $Obj->ProductoCodigo; ?></span></p>
+    <p class="font-weight-bold" style="font-size: 14px;">CLAVE: <span class="font-weight-normal"><?php echo $Obj->ProductoCodigo; ?></span></p>
     <span class="h3 d-block"><img src="../../public/images/img_spl/marcas/<?php echo $Obj->MarcaDesripcion; ?>.jpg" width="30%" height="30%" /></span>
 
     <?php
@@ -440,17 +440,27 @@ $Entransito = $EnTransitoController->get();
           }
           ?>
         </div>
+        <div class="col-md-4">
+          <span onclick="showFormCreate()" style="cursor: pointer; color: #2196f3; border-left: 1px solid #dbdbdb; display:flex; justify-content: left; align-items:center; padding-top: .5rem; padding-bottom: .5rem; padding-left: .5rem;">
+            <i class="icon-star filled"></i> Calificar Producto
+          </span>
+        </div>
+      <?php } else { ?>
+        <div class="col-md-12">
+          <span onclick="showFormCreate()" style="cursor: pointer; color: #2196f3; display:flex; justify-content: left; align-items:center; padding-top: .5rem; padding-bottom: .5rem; padding-left: .5rem;">
+            <i class="icon-star filled"></i> Calificar Producto
+          </span>
+        </div>
       <?php } ?>
-      <div class="col-md-4">
-        <span onclick="showFormCreate()" style="cursor: pointer; color: #2196f3; border-left: 1px solid #dbdbdb; display:flex; justify-content: left; align-items:center; padding-top: .5rem; padding-bottom: .5rem; padding-left: .5rem;">
-          <i class="icon-star filled"></i> Calificar Producto
-        </span>
+
+      <div class="col-md-12 text-justify" style="font-size: 14px;">
+        <?php echo $Obj->DescripcionLarga; ?>
       </div>
 
-      <p class="text-muted text-justify mt-4 small"><?php echo $Obj->DescripcionLarga; ?></p>
-
       <?php if (!isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
-        <p class="text-muted text-justify">Para comprar este producto <br><a href="../Login/">Inicia sesión aquí.</a></p>
+        <div class="col-md-12">
+          <p class="text-muted text-justify">Para comprar este producto <br><a href="../Login/">Inicia sesión aquí.</a></p>
+        </div>
       <?php } else { ?>
         <div class="col-sm-4 align-self-end">
           <div class="form-group mb-0">
