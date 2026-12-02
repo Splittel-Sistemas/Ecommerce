@@ -601,25 +601,6 @@ var BuscarProductos = function (Elem) {
   }
 };
 
-var LineaCreditoTipoCambio = function (Elem) {
-  if (Elem.checked) {
-    GlobalOpenModal_("modal-datos-generar-codigo-verificacion");
-    ajax_(
-      "../../models/Pedido/Pedido.Route.php",
-      "POST",
-      "HTML",
-      {
-        Action: "lineaCredito",
-        ActionPedido: true,
-        EncabezadoLineaCredito: Elem.checked,
-      },
-      function (response) {
-        console.log(response);
-      }
-    );
-  }
-};
-
 var EmailCatalogo = function (Elem) {
   gtag("event", "conversion", {
     send_to: "AW-1069545026/ixqYCIPh0MIBEMLs__0D",

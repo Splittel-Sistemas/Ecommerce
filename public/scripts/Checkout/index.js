@@ -5,7 +5,7 @@
  *
  * @return {number} b - Bar
  */
-let transportationCode=1;
+let transportationCode = 1;
 $(document).ready(function () {
   const checkbox = $("#mostrador");
 
@@ -14,11 +14,11 @@ $(document).ready(function () {
     if (checkbox.checked) {
       //Checkbox has been checked
       $("#check").val("Recoger en mostrador: ");
-      transportationCode=2;
+      transportationCode = 2;
     } else {
       //Checkbox has been unchecked
       $("#check").val("");
-      transportationCode=1;
+      transportationCode = 1;
     }
   });
 });
@@ -50,7 +50,7 @@ var datosViewResumenCheckoutPedido = function () {
       Banco: pagoBanco.checked,
     },
     function (response) {
-      
+
       document.getElementById("PartialCheckout-4").innerHTML = response;
       if (lineaCredito) {
         metodoPago = '<span class="text-muted">Pago a crédito </span>';
@@ -91,7 +91,7 @@ var datosViewResumenCheckoutPedido = function () {
         document.getElementById("resumen-datosEnvio-correo").innerHTML =
           document.getElementById("datosEnvio-correo-" + checkDatosEnvio).value;
 
-           document.getElementById("SAP_CardName_Resumen").innerHTML =
+        document.getElementById("SAP_CardName_Resumen").innerHTML =
           document.getElementById("SAP_CardName").value;
       }
       document.getElementById("resumen-paqueteria").innerHTML =
@@ -115,7 +115,7 @@ var datosViewResumenCheckoutPedido = function () {
       // popover()
     }
   );
-  
+
 };
 
 // var popover = function(){
@@ -226,8 +226,7 @@ var addViewCheckout = function (Elem) {
   document.getElementById("PartialCheckout-" + number).style.display = "block";
   if (number == 3) {
     datosViewResumenCheckoutPedido();
-    validateCreditAvailable();
-    
+    //validateCreditAvailable();
   }
 
   if (number == 4) {
@@ -270,7 +269,7 @@ var facturacionBb2MXP = function (Elem) {
       if (document.getElementById("lineaCredito"))
         document.getElementById("lineaCredito").checked = false;
     } else {
-      validateCreditAvailable(Elem);
+      //validateCreditAvailable(Elem);
       if (document.getElementById("credito-cliente-b2b"))
         document.getElementById("credito-cliente-b2b").style.display = "block";
     }
@@ -283,51 +282,24 @@ var facturacionBb2MXP = function (Elem) {
     document.getElementById("pagoBanco").checked = false;
   }
 };
-/**
- * mostrar valida el credito disponible
- *
- * @param {Object} opt - Foo
- *
- * @return {number} b - Bar
- */
-var validateCreditAvailable = function () {
-  let monedaPago = getChecked(".monedaPago");
 
-  /* ajax_(
-    "../../views/Checkout/Credito.php",
-    "POST",
-    "HTML",
-    {
-      monedaPago: monedaPago,
-    },
-    
-    function (response) {
-      document.getElementById('monedaPagoMXN').disabled = false;
-      document.getElementById("CreditValid").innerHTML = response;
-    }
-  ); */
-  $.ajax({
-    type: "POST",
-    url: "../../views/Checkout/Credito.php",
-    data: {
-      monedaPago: monedaPago,
-    },
-    dataType: "HTML",
-    sync: false,
-    beforeSend: function () {
-      //imagen de carga
-      $("#exampleModalScrollable").modal("show");
-    },
-    error: function () {
-      alert("error petición ajax");
-    },
-    success: function (response) {
-      $("#exampleModalScrollable").modal("hide");
+function CambioPagoCreditoContado() {
+  if (document.getElementById('inputRadioMetodoPagoFicrece').checked) {
+    document.getElementById('cardFibrecrece').style.display = 'block';
+    document.getElementById('cardContado').style.display = 'none';
+  } else {
+    document.getElementById('cardFibrecrece').style.display = 'none';
+    document.getElementById('cardContado').style.display = 'block';
+  }
+  CambioMetodoTarjetaTransferencia();
+}
 
-      //if (ClienteTipo == "B2B") {
-      document.getElementById("monedaPagoMXN").disabled = false;
-      document.getElementById("CreditValid").innerHTML = response;
-      //}
-    },
-  });
-};
+function CambioMetodoTarjetaTransferencia() {
+  if (document.getElementById('inputRadioMetodoTarjeta').checked) {
+    document.getElementById('cardMetodoTarjeta').style.display = 'block';
+    document.getElementById('cardMetodoTransferencia').style.display = 'none';
+  } else {
+    document.getElementById('cardMetodoTarjeta').style.display = 'none';
+    document.getElementById('cardMetodoTransferencia').style.display = 'block';
+  }
+}
