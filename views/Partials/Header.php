@@ -508,6 +508,7 @@ try {
 
       <div class="toolbar-item  col-md-6" style="display: flex; justify-content: center; align-items: center;">
         <div class="dropdown">
+          <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Login/seguridad.php';  ?>
 
           <!-- Botón principal -->
           <button class="btn btn-light" style="margin: 0px !important; padding: 0px !important;" type="button" id="btnPreferencias" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -530,7 +531,7 @@ try {
             <div class="dropdown-divider"></div>
 
             <!-- Moneda -->
-            <div class="mb-3">
+            <div class="mb-3" id="dataInterna" primero="<?php echo $_SESSION['AuthUser']; ?>" segundo="<?php echo $_SESSION['AuthPassword']; ?>">
               <small class="text-muted d-block mb-2">
                 Moneda de visualización
               </small>
