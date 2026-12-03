@@ -26,6 +26,8 @@
     public $Telefono;
     public $Email;
     public $Email_ItemsStockBad;
+    protected $DocRate;
+    protected $EstructuraPedidoB2C;
 
     public $TipoPago;
 

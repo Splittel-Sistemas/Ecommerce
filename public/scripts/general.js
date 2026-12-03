@@ -773,17 +773,6 @@ var modal = new tingle.modal({
   },
 });
 
-var facturacionBb2MXP = function (Elem) {
-  if (Elem.getAttribute("cliente") == "B2B") {
-    if (Elem.value == "MXP") {
-      document.getElementById("credito-cliente-b2b").style.display = "none";
-      document.getElementById("linea_credito").checked = false;
-    } else {
-      document.getElementById("credito-cliente-b2b").style.display = "block";
-    }
-  }
-};
-
 document.addEventListener("click", function (e) {
   const busqueda = document.getElementById("search-0");
   const busquedamovil = document.getElementById("search-1");
@@ -797,3 +786,20 @@ document.addEventListener("click", function (e) {
     resultados.style.display = "none";
   }
 });
+
+var LineaCreditoTipoCambio = function () {
+  GlobalOpenModal_("modal-datos-generar-codigo-verificacion");
+  ajax_(
+    "../../models/Pedido/Pedido.Route.php",
+    "POST",
+    "HTML",
+    {
+      Action: "lineaCredito",
+      ActionPedido: true,
+      EncabezadoLineaCredito: true,
+    },
+    function (response) {
+      console.log(response);
+    }
+  );
+};

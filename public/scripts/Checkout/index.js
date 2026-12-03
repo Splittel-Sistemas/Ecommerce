@@ -25,18 +25,27 @@ $(document).ready(function () {
 var datosViewResumenCheckoutPedido = function () {
   let lineaCredito = false;
   let metodoPago = "";
-  let monedaPago = getChecked(".monedaPago");
   let requiereFactura = document.getElementById("RequiereFactura");
   let checkDatosEnvio = getChecked(".datosEnvio");
   let checkDatosFacturacion = getChecked(".datosFacturacion");
   let check = document.getElementById("check");
 
   let Paqueteria = document.getElementById("paqueteria");
-  let pagoBanco = document.getElementById("pagoBanco");
+  let pagoBanco = document.getElementById("inputRadioMetodoTransferencia");
   let ClienteTipo = $("#tipodecliente").val();
 
-  if (document.getElementById("lineaCredito")) {
-    lineaCredito = document.getElementById("lineaCredito").checked;
+  if (document.getElementById("inputRadioMetodoPagoFicrece")) {
+    lineaCredito = document.getElementById("inputRadioMetodoPagoFicrece").checked;
+  }
+
+  let monedaPago;
+
+  if (lineaCredito) {
+    monedaPago = 'USD';
+  } else if (pagoBanco.checked && !lineaCredito) {
+    monedaPago = 'MXN';
+  } else {
+    monedaPago = $("input[name='CurrencySite']:checked").val() == 'USD' ? 'USD' : 'MXN';
   }
 
   ajax_(
@@ -50,7 +59,6 @@ var datosViewResumenCheckoutPedido = function () {
       Banco: pagoBanco.checked,
     },
     function (response) {
-
       document.getElementById("PartialCheckout-4").innerHTML = response;
       if (lineaCredito) {
         metodoPago = '<span class="text-muted">Pago a crédito </span>';
@@ -136,7 +144,7 @@ var datosViewResumenCheckoutPedido = function () {
  *
  * @return {number} b - Bar
  */
-var addViewCheckout = function (Elem) {
+var addViewCheckout = async function (Elem) {
   let number = Elem.getAttribute("number");
   if (!(number == 1)) {
     if ($(".datosEnvio").length == 0) {
@@ -249,37 +257,6 @@ var showCFDIUser = function (Elem) {
     document.getElementById("CFDIUser").value = "G03";
     document.getElementById("CFDIUserB2C").style.display = "none";
     // document.getElementById('alert-datos-facturacion-b2c-requiere-factura').style.display = "none"
-  }
-};
-/**
- * mostrar CFDIUser escenario B2C
- *
- * @param {Object} opt - Foo
- *
- * @return {number} b - Bar
- */
-var facturacionBb2MXP = function (Elem) {
-  // metodo pago por linea de credito solo si es cliente B2B
-  if (Elem.getAttribute("cliente") == "B2B") {
-    if (Elem.value == "MXP") {
-      if (document.getElementById("credito-cliente-b2b"))
-        document.getElementById("credito-cliente-b2b").style.display = "none";
-      /*    validateCreditAvailable(Elem); */
-      /*   document.getElementById("credito-cliente-b2b").style.display = "block"; */
-      if (document.getElementById("lineaCredito"))
-        document.getElementById("lineaCredito").checked = false;
-    } else {
-      //validateCreditAvailable(Elem);
-      if (document.getElementById("credito-cliente-b2b"))
-        document.getElementById("credito-cliente-b2b").style.display = "block";
-    }
-  }
-  // metodo pago por banco
-  if (Elem.value == "MXP") {
-    document.getElementById("metodo-pago-banco").style.display = "block";
-  } else {
-    document.getElementById("metodo-pago-banco").style.display = "none";
-    document.getElementById("pagoBanco").checked = false;
   }
 };
 

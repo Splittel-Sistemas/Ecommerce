@@ -39,9 +39,10 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
     'totalMXN' => $Pedido->GetTotalMXN(),
     'subtotalMXN' => $Pedido->GetSubTotalMXN(),
     'ivaMXN' => $Pedido->GetIvaMXN(),
+    'vencidos' => 0
   ];
 
-  if (isset($_SESSION['Ecommerce-WS-GetExtraDays'])) {
+  if ($_SESSION['Ecommerce-ClienteTipo'] == 'B2B') {
     try {
       $ValidCreditController = new ValidCreditController();
       $resultValidCreditController = $ValidCreditController->GetValidCredit($Pedido->GetTotal(), 'USD', $Pedido->TipoCambio);
@@ -53,10 +54,11 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
       }
 
       $informacionPedidoCredito['limite'] = (float) $resultValidCreditController->ValidCreditResult->LimiteAutorizado;
-      $informacionPedidoCredito['saldoUsado'] = (float) $resultValidCreditController->ValidCreditResult->SaldoUtilizado;
-      $informacionPedidoCredito['disponible'] = (float) ($resultValidCreditController->ValidCreditResult->LimiteAutorizado - $resultValidCreditController->ValidCreditResult->SaldoUtilizado);
+      $informacionPedidoCredito['saldoUsado'] = (float) ($resultValidCreditController->ValidCreditResult->SaldoUtilizado - $Pedido->GetTotal());
+      $informacionPedidoCredito['disponible'] = (float) $informacionPedidoCredito['limite'] - $informacionPedidoCredito['saldoUsado'];
       $informacionPedidoCredito['tipo'] = (int) $resultValidCreditController->ValidCreditResult->ErrorCode;
       $informacionPedidoCredito['mensaje'] = $resultValidCreditController->ValidCreditResult->ErrorDescription;
+      $informacionPedidoCredito['vencidos'] = $resultValidCreditController->ValidCreditResult->DocPendientes ?? 0;
     } catch (Exception $e) {
       $informacionPedidoCredito['tipo'] = -100;
       $informacionPedidoCredito['mensaje'] = 'Error en la validación de credito';
@@ -103,31 +105,33 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
     <h3>Selecciona cómo deseas pagar</h3>
   </div>
 
-  <!-- CRÉDITO FICRECE -->
-  <div class="col-sm-6 mb-3">
-    <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
-      <div class="card-body d-flex flex-column">
-        <div class="form-check">
-          <input class="form-check-input" onchange="CambioPagoCreditoContado()" type="radio" name="metodoPago" id="inputRadioMetodoPagoFicrece" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;" checked>
-          <label class="form-check-label h3" for="inputRadioMetodoPagoFicrece" style="cursor: pointer;">
-            Crédito Ficrece
-          </label>
-        </div>
+  <?php if ($_SESSION['Ecommerce-ClienteTipo'] == 'B2B') { ?>
+    <!-- CRÉDITO FICRECE -->
+    <div class="col-sm-6 mb-3">
+      <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
+        <div class="card-body d-flex flex-column">
+          <div class="form-check">
+            <input class="form-check-input" onchange="CambioPagoCreditoContado()" type="radio" name="metodoPago" id="inputRadioMetodoPagoFicrece" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;" checked>
+            <label class="form-check-label h3" for="inputRadioMetodoPagoFicrece" style="cursor: pointer;">
+              Crédito Ficrece
+            </label>
+          </div>
 
-        <div class="flex-grow-1 d-flex align-items-center justify-content-center">
-          <img src="../../public/images/img_spl/Checkout/Logo_Ficrece.png" alt="Ficrece logo" class="img-fluid" width="60%" style="object-fit:contain;">
+          <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+            <img src="../../public/images/img_spl/Checkout/Logo_Ficrece.png" alt="Ficrece logo" class="img-fluid" width="60%" style="object-fit:contain;">
+          </div>
+          <p class="card-text mb-0">Paga mediante tu línea de crédito Fibremex autorizada.</p>
         </div>
-        <p class="card-text mb-0">Paga mediante tu línea de crédito Fibremex autorizada.</p>
       </div>
     </div>
-  </div>
+  <?php } ?>
 
   <!-- PAGO DE CONTADO -->
   <div class="col-sm-6 mb-3">
     <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
       <div class="card-body d-flex flex-column">
         <div class="form-check">
-          <input class="form-check-input" onchange="CambioPagoCreditoContado()" type="radio" name="metodoPago" id="inputRadioMetodoPagoContado" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;">
+          <input class="form-check-input" onchange="CambioPagoCreditoContado()" type="radio" name="metodoPago" id="inputRadioMetodoPagoContado" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;" <?php echo $_SESSION['Ecommerce-ClienteTipo'] == 'B2B' ? '' : 'checked'; ?>>
           <label class="form-check-label h3" for="inputRadioMetodoPagoContado" style="cursor: pointer;">Pago de contado</label>
         </div>
 
@@ -188,100 +192,124 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
 </div>
 
 <div class="row">
-  <div class="col-sm-12" id="cardFibrecrece">
-    <div class="card shadow-sm border rounded">
-      <div class="card-body p-4">
-        <div class="pb-3 mb-3 border-bottom">
-          <h5 class="font-weight-bold text-dark mb-1">Resumen de tu línea de crédito</h5>
-          <p class="text-muted small mb-0">Consulta la información clave para saber si puedes comprar con tu línea de crédito Fibremex.</p>
+  <div class="col">
+    <div id="AlertPago"></div>
+  </div>
+</div>
+
+<div class="row">
+
+  <?php if ($_SESSION['Ecommerce-ClienteTipo'] == 'B2B') { ?>
+    <div class="col-sm-12" id="cardFibrecrece">
+      <div class="card shadow-sm border rounded">
+        <div class="card-body p-4">
+          <div class="pb-3 mb-3 border-bottom">
+            <h5 class="font-weight-bold text-dark mb-1">Resumen de tu línea de crédito</h5>
+            <p class="text-muted small mb-0">Consulta la información clave para saber si puedes comprar con tu línea de crédito Fibremex.</p>
+          </div>
+
+          <div class="row" style="font-size: 14px;">
+            <div class="col-md-6" style="border-right: 1px solix #cecece;">
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
+                <span class="text-dark">Límite autorizado</span>
+                <span class="text-dark">USD <?php echo number_format($informacionPedidoCredito['limite'], 3); ?></span>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
+                <span class="text-dark">Saldo utilizado</span>
+                <span class="text-dark">USD <?php echo number_format($informacionPedidoCredito['saldoUsado'], 3); ?></span>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 my-1 <?php echo $informacionPedidoCredito['tipo'] == 9999 || $informacionPedidoCredito['tipo'] == 1300 ? 'alert-warning' : (($informacionPedidoCredito['tipo'] == 0) ? 'alert-success' : 'alert-danger') ?> font-weight-bold text-dark" style="border-radius: .5rem;">
+                <span>Crédito disponible</span>
+                <span>USD <?php echo number_format($informacionPedidoCredito['disponible'], 3); ?></span>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
+                <span class="text-dark">Importe de esta compra</span>
+                <span class="text-dark">USD <?php echo number_format($informacionPedidoCredito['totalUSD'], 3); ?></span>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
+                <span class="text-dark">Pagos pendientes</span>
+                <span class="text-dark"><?php echo $informacionPedidoCredito['vencidos']; ?> documentos</span>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
+                <span class="text-dark">Estado de la línea</span>
+                <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
+                  <span class="badge badge-pill badge-secondary px-3 py-1 font-weight-normal">
+                    &#8854; Sin crédito
+                  </span>
+                <?php } elseif ($informacionPedidoCredito['tipo'] == 0 || $informacionPedidoCredito['tipo'] == 1300) { ?>
+                  <span class="badge badge-pill badge-success px-3 py-1 font-weight-bold">
+                    &#10004; Activa
+                  </span>
+                <?php } else { ?>
+                  <span class="badge badge-pill badge-danger px-3 py-1 font-weight-bold">
+                    &#9888; Inactiva
+                  </span>
+                <?php } ?>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
+                <span class="text-dark">Disponible proyectado después de esta compra</span>
+                <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
+                  <span class="font-weight-bold text-dark">No disponible</span>
+                <?php } else { ?>
+                  <span class="font-weight-bold text-dark">USD <?php echo number_format(($informacionPedidoCredito['disponible'] - $informacionPedidoCredito['totalUSD']), 3); ?></span>
+                <?php } ?>
+              </div>
+            </div>
+          </div>
+
+          <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
+            <div class="alert alert-warning d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
+              <div class="font-weight-bold text-warning d-flex align-items-center">
+                <span class="badge badge-warning badge-pill mr-2">&#9888;</span>
+                <span>No cuentas con una línea de crédito Ficrece activa.</span>
+              </div>
+              <span class="mx-3 text-muted d-none d-md-inline">|</span>
+              <span class="text-body small">Solicita tu línea de crédito para poder realizar compras con Ficrece en Fibremex.</span>
+            </div>
+          <?php } elseif ($informacionPedidoCredito['tipo'] == 1300) { ?>
+            <div class="alert alert-warning d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
+              <div class="font-weight-bold text-warning d-flex align-items-center">
+                <span class="badge badge-warning badge-pill mr-2">&#9888;</span>
+                <span>Tu línea no permite procesar esta compra.</span>
+              </div>
+              <span class="mx-3 text-muted d-none d-md-inline">|</span>
+              <span class="text-body small">No es posible realizar la compra, limite excedido, seleccione otro método de pago.</span>
+            </div>
+          <?php } elseif ($informacionPedidoCredito['tipo'] == 0) { ?>
+            <div class="alert alert-success d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
+              <div class="font-weight-bold text-success d-flex align-items-center">
+                <span class="badge badge-success badge-pill mr-2">&#10003;</span>
+                <span>Tu línea permite procesar esta compra.</span>
+              </div>
+              <span class="mx-3 text-muted d-none d-md-inline">|</span>
+              <span class="text-body small">Puedes continuar con tu compra mediante tu línea de crédito.</span>
+            </div>
+
+            <button class="btn btn-info" onclick="LineaCreditoTipoCambio()">Verificar uso de credito</button>
+          <?php } else { ?>
+            <div class="alert alert-danger d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
+              <div class="font-weight-bold text-danger d-flex align-items-center">
+                <span class="badge badge-danger badge-pill mr-2">&#9888;</span>
+                <span>Tu línea no permite procesar esta compra.</span>
+              </div>
+              <span class="mx-3 text-muted d-none d-md-inline">|</span>
+              <span class="text-body small">Documentos vencidos.</span>
+            </div>
+          <?php } ?>
         </div>
-
-        <div class="row" style="font-size: 14px;">
-          <div class="col-md-6" style="border-right: 1px solix #cecece;">
-            <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
-              <span class="text-dark">Límite autorizado</span>
-              <span class="text-dark">USD <?php echo number_format($informacionPedidoCredito['limite'], 3); ?></span>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
-              <span class="text-dark">Saldo utilizado</span>
-              <span class="text-dark">USD <?php echo number_format($informacionPedidoCredito['saldoUsado'], 3); ?></span>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center py-2 px-2 my-1 <?php echo $informacionPedidoCredito['tipo'] == 9999 ? 'alert-warning' : (($informacionPedidoCredito['disponible'] >= $informacionPedidoCredito['totalUSD'] && $informacionPedidoCredito['disponible'] > 0) ? 'alert-success' : 'alert-danger') ?> font-weight-bold text-dark" style="border-radius: .5rem;">
-              <span>Crédito disponible</span>
-              <span>USD <?php echo number_format($informacionPedidoCredito['disponible'], 3); ?></span>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
-              <span class="text-dark">Importe de esta compra</span>
-              <span class="text-dark">USD <?php echo number_format($informacionPedidoCredito['totalUSD'], 3); ?></span>
-            </div>
-          </div>
-
-          <div class="col-md-6">
-            <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
-              <span class="text-dark">Pagos pendientes</span>
-              <span class="text-dark">2 documentos</span>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
-              <span class="text-dark">Estado de la línea</span>
-              <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
-                <span class="badge badge-pill badge-secondary px-3 py-1 font-weight-normal">
-                  &#8854; Sin crédito
-                </span>
-              <?php } else { ?>
-                <span class="badge badge-pill badge-success px-3 py-1 font-weight-bold">
-                  &#10004; Activa
-                </span>
-              <?php } ?>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
-              <span class="text-dark">Disponible proyectado después de esta compra</span>
-              <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
-                <span class="font-weight-bold text-dark">No disponible</span>
-              <?php } else { ?>
-                <span class="font-weight-bold text-dark">USD <?php echo number_format(($informacionPedidoCredito['disponible'] - $informacionPedidoCredito['totalUSD']), 3); ?></span>
-              <?php } ?>
-            </div>
-          </div>
-        </div>
-
-        <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
-          <div class="alert alert-warning d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
-            <div class="font-weight-bold text-warning d-flex align-items-center">
-              <span class="badge badge-warning badge-pill mr-2">&#9888;</span>
-              <span>No cuentas con una línea de crédito Ficrece activa.</span>
-            </div>
-            <span class="mx-3 text-muted d-none d-md-inline">|</span>
-            <span class="text-body small">Solicita tu línea de crédito para poder realizar compras con Ficrece en Fibremex.</span>
-          </div>
-        <?php } elseif ($informacionPedidoCredito['disponible'] >= $informacionPedidoCredito['totalUSD'] && $informacionPedidoCredito['disponible'] > 0) { ?>
-          <div class="alert alert-success d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
-            <div class="font-weight-bold text-success d-flex align-items-center">
-              <span class="badge badge-success badge-pill mr-2">&#10003;</span>
-              <span>Tu línea permite procesar esta compra.</span>
-            </div>
-            <span class="mx-3 text-muted d-none d-md-inline">|</span>
-            <span class="text-body small">Puedes continuar con tu compra mediante tu línea de crédito.</span>
-          </div>
-        <?php } else { ?>
-          <div class="alert alert-danger d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
-            <div class="font-weight-bold text-danger d-flex align-items-center">
-              <span class="badge badge-danger badge-pill mr-2">&#9888;</span>
-              <span>Tu línea no permite procesar esta compra.</span>
-            </div>
-            <span class="mx-3 text-muted d-none d-md-inline">|</span>
-            <span class="text-body small">No es posible realizar la compra, seleccione otro método de pago.</span>
-          </div>
-        <?php } ?>
       </div>
     </div>
-  </div>
+  <?php } ?>
 
-  <div class="col-sm-12" id="cardContado" style="display: none;">
+  <div class="col-sm-12" id="cardContado" <?php echo $_SESSION['Ecommerce-ClienteTipo'] == 'B2B' ? 'style="display: none;"' : ''; ?>>
     <div class="card shadow-sm border rounded">
       <div class="card-body p-4">
         <div class="pb-3 mb-3 border-bottom">
@@ -486,7 +514,7 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
           </div>
         </div>
 
-        <div class="row" style="font-size: 14px;" id="cardMetodoTransferencia" style="display: none;">
+        <div class="row" style="font-size: 14px; display: none;" id="cardMetodoTransferencia">
           <div class="col-12">
             <div class="card shadow-sm border" style="border-radius: 1rem;">
               <div class="card-body p-4">
@@ -502,6 +530,18 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
   </div>
 </div>
 
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-between paddin-top-1x mt-4">
+      <a class="btn btn-outline-secondary" number="2" onclick="addViewCheckout(this)">
+        <i class="icon-arrow-left"></i><span class="hidden-xs-down">&nbsp;Referencias paquetería</span>
+      </a>
+      <a class="btn btn-primary" number="4" onclick="addViewCheckout(this)">
+        <span class="hidden-xs-down">Resumen&nbsp;</span><i class="icon-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</div>
 
 <!-- Modal -->
 <div class="modal fade" id="modal-datos-generar-codigo-verificacion" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -536,6 +576,7 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
     </div>
   </div>
 </div>
+<!-- Modal -->
 <div class="modal fade" id="exampleModalScrollable" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false" aria-labelledby="exampleModalScrollableTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
