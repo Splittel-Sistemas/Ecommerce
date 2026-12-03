@@ -182,7 +182,7 @@
     ?>
       <div class="row">
         <div class="col">
-          <h3>Productos Relacionados</h3>
+          <h3>También te puede interesar</h3>
           <div class="productos-carrusel">
             <div class="productos-track">
               <?php
