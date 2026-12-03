@@ -53,8 +53,6 @@ function obtenerVariantes(string $palabra): array
 $arraySubCategorias = [];
 $arrayProductos = [];
 $arrayConfigurables = [];
-$arrayBlog = [];
-$arrayCursos = [];
 $arrayCategoriasMasVendidas = [];
 $arrayProductosMasVendidos = [];
 
@@ -73,8 +71,6 @@ if (trim($descripcionBusqueda) != '') {
     $likeFijo = "";
     $likeConfigurable = "";
     $likeSubCategoria = "";
-    $likeCurso = "";
-    $likeBlog = "";
     $palabrasClave = preg_split('/\s+/u', trim($descripcionBusqueda));
     $primeraPalabra = true;
     $likeFijoPrimeraPalabra = '';
@@ -103,8 +99,6 @@ if (trim($descripcionBusqueda) != '') {
                     $likeFijo .= $variante . "* ";
                     $likeConfigurable .= " OR desc_subcategoria LIKE '%" . $variante . "%'";
                     $likeSubCategoria .= " OR descripcion LIKE '%" . $variante . "%' ";
-                    $likeCurso .= " OR mce.title1 LIKE '%" . $variante . "%'";
-                    $likeBlog .= " OR titulo LIKE '%" . $variante . "%'";
                 }
             }
         }
@@ -504,40 +498,6 @@ if (trim($descripcionBusqueda) != '') {
             ];
         }
     }
-
-    $cursos = $mysqli->query("SELECT mce.id, mce.title, mce.title1, mce.link, mce.fecha, mc.img_general FROM menu_capacitaciones_eventos mce LEFT JOIN menu_cursos mc ON mce.id_curso = mc.id WHERE (title1 = '" . $descripcionBusqueda . "'" . $likeCurso . ") AND mce.activo = 'si' AND mce.start > CURDATE()");
-    while ($fila = $cursos->fetch_assoc()) {
-        $img = $fila['title'] == 'Develop' ? '../../public/images/img_spl/cursos/' . $fila['img_general'] : '../../public/images/img_spl/capacitaciones/Redlives_Banner1.jpg';
-        $img = file_exists($img) ? $img : "../../public/images/img_spl/notfound.png";
-
-        $arrayCursos[] = [
-            'url' => $fila['link'],
-            'img' => $img,
-            'descripcion' => resaltarCoincidencias($descripcionBusqueda, $fila['title1']),
-            'cardcode' => $fila['fecha']
-        ];
-    }
-
-    $blogs = $mysqli->query("SELECT id,img,fecha,comillas,titulo  FROM menu_blog WHERE (titulo = '" . $descripcionBusqueda . "'" . $likeBlog . ") AND activo = 'si' AND (pagina='Fibremex' OR pagina='ambas') ORDER BY fecha DESC");
-    while ($fila = $blogs->fetch_assoc()) {
-        $img = file_exists("../../public/images/img_spl/blog/" . $fila['img'])
-            ? "../../public/images/img_spl/blog/" . $fila['img']
-            : "../../public/images/img_spl/notfound.png";
-
-        $formatter = new IntlDateFormatter(
-            'es_MX',
-            IntlDateFormatter::LONG,
-            IntlDateFormatter::NONE,
-            'America/Mexico_City'
-        );
-
-        $arrayBlog[] = [
-            'url' => "/fibra-optica/views/Blog/detalle.php?id=" . $fila['id'] . "&nom=" . $fila['comillas'],
-            'img' => $img,
-            'descripcion' => resaltarCoincidencias($descripcionBusqueda, $fila['titulo']),
-            'cardcode' => $formatter->format(new DateTime($fila['fecha']))
-        ];
-    }
 }
 
 $ultimosProductosVendidos = $mysqli->query("SELECT
@@ -654,16 +614,6 @@ if (count($arrayProductos) > 0) {
                     <li class="nav-item <?php echo ($pestañaActiva == 'categorias') ? 'active' : '' ?>">
                         <a class="nav-link <?php echo ($pestañaActiva == 'categorias') ? 'active' : '' ?>" data-toggle="tab" href="#resSubCategorias" role="tab">
                             <i class="fas fa-box"></i> Categorias <span><?php echo count($arraySubCategorias); ?></span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#resCursos" role="tab">
-                            <i class="fas fa-box"></i> Cursos <span><?php echo count($arrayCursos); ?></span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#resBlog" role="tab">
-                            <i class="fas fa-box"></i> Blog <span><?php echo count($arrayBlog); ?></span>
                         </a>
                     </li>
                 </ul>
@@ -788,59 +738,11 @@ if (count($arrayProductos) > 0) {
                         ?>
                     </div>
                 </div>
-
-                <!-- CURSOS -->
-                <div class="tab-pane" id="resCursos" role="tabpanel">
-                    <div class="result-list">
-                        <?php
-                        foreach ($arrayCursos as $obj) {
-                        ?>
-                            <a href="<?php echo $obj['url']; ?>" style="text-decoration: none;">
-                                <div class="result-item">
-                                    <div class="result-image">
-                                        <img src="<?php echo $obj['img']; ?>" alt="">
-                                    </div>
-                                    <div class="result-description">
-                                        <h6><?php echo $obj['descripcion']; ?></h6>
-                                        <p><?php echo $obj['cardcode']; ?></p>
-                                    </div>
-                                    <div class="result-arrow">&gt;</div>
-                                </div>
-                            </a>
-                        <?php
-                        }
-                        ?>
-                    </div>
-                </div>
-
-                <!-- BLOGS -->
-                <div class="tab-pane" id="resBlog" role="tabpanel">
-                    <div class="result-list">
-                        <?php
-                        foreach ($arrayBlog as $obj) {
-                        ?>
-                            <a href="<?php echo $obj['url']; ?>" style="text-decoration: none;">
-                                <div class="result-item">
-                                    <div class="result-image">
-                                        <img src="<?php echo $obj['img']; ?>" alt="">
-                                    </div>
-                                    <div class="result-description">
-                                        <h6><?php echo $obj['descripcion']; ?></h6>
-                                        <p><?php echo $obj['cardcode']; ?></p>
-                                    </div>
-                                    <div class="result-arrow">&gt;</div>
-                                </div>
-                            </a>
-                        <?php
-                        }
-                        ?>
-                    </div>
-                </div>
             </div>
 
             <!-- PIE -->
             <div class="live-search-footer">
-                <span><?php echo count($arrayCategoriasMasVendidas) + count($arrayProductosMasVendidos) + count($arraySubCategorias) + count($arrayProductos) + count($arrayConfigurables) + count($arrayBlog) + count($arrayCursos); ?> resultados</span>
+                <span><?php echo count($arrayCategoriasMasVendidas) + count($arrayProductosMasVendidos) + count($arraySubCategorias) + count($arrayProductos) + count($arrayConfigurables); ?> resultados</span>
             </div>
         </div>
     </div>
