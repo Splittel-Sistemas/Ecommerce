@@ -506,25 +506,67 @@ try {
     <!-- Toolbar-->
     <div class="toolbar d-flex">
 
-      <div class="toolbar-item  col-md-6">
-        <a href="javascript:void(0);">
-          <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Login/seguridad.php';  ?>
-          <div id="dataInterna" primero="<?php echo $_SESSION['AuthUser']; ?>" segundo="<?php echo $_SESSION['AuthPassword']; ?>">
-            <span class="text-label">
-              <strong class="hidden-on-mobile">TIPO DE CAMBIO</strong><br />1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXP
-            </span>
-            <span class="text-label">
+      <div class="toolbar-item  col-md-6" style="display: flex; justify-content: center; align-items: center;">
+        <div class="dropdown">
+
+          <!-- Botón principal -->
+          <button class="btn btn-light" style="margin: 0px !important; padding: 0px !important;" type="button" id="btnPreferencias" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
+              <span class="h6 dropdown-toggle"><i class="fi fi-us fis"></i> USD</span>
+            <?php } else { ?>
+              <span class="h6 dropdown-toggle"><i class="fi fi-mx fis"></i> MXN</span>
+            <?php } ?>
+          </button>
+          <!-- Menú desplegable -->
+          <div class="dropdown-menu dropdown-menu-right p-3" aria-labelledby="btnPreferencias" style="min-width: 250px;">
+            <!-- Tipo de cambio -->
+            <div class="mb-3">
+              <small class="text-muted">Tipo de cambio</small>
+              <h6 class="font-weight-bold mb-0">
+                1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXN
+              </h6>
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <!-- Moneda -->
+            <div class="mb-3">
+              <small class="text-muted d-block mb-2">
+                Moneda de visualización
+              </small>
+
               <form id="radioForm" action="" method="POST">
-                <input type="radio" <?php if ($_SESSION['CurrencySite'] == 'USD') {
-                                      echo "checked";
-                                    } ?> name="CurrencySite" value="USD" onchange="submitForm()"> <i class="rounded-circle fi fi-us fis"></i>
-                <input type="radio" <?php if ($_SESSION['CurrencySite'] == 'MXP') {
-                                      echo "checked";
-                                    } ?> name="CurrencySite" value="MXP" onchange="submitForm()"> <i class="rounded-circle fi fi-mx fis"></i>
+                <div class="bg-light rounded p-2 mb-2">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="CurrencySite" id="monedaMXN" value="MXP" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? '' : 'checked'; ?>>
+                    <label class="form-check-label" for="monedaMXN" style="cursor: pointer;">
+                      <span class="font-weight-bold">
+                        <i class="fi fi-mx fis"></i> MXN
+                      </span>
+                      <small class="text-muted d-block">
+                        Peso mexicano
+                      </small>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="p-2">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="CurrencySite" id="monedaUSD" value="USD" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? 'checked' : ''; ?>>
+                    <label class="form-check-label" for="monedaUSD" style="cursor: pointer;">
+                      <span class="font-weight-bold">
+                        <i class="fi fi-us fis"></i> USD
+                      </span>
+                      <small class="text-muted d-block">
+                        Dólar estadounidense
+                      </small>
+                    </label>
+                  </div>
+                </div>
               </form>
-            </span>
+            </div>
           </div>
-        </a>
+        </div>
       </div>
       <div class="toolbar-item visible-on-mobile mobile-menu-toggle"><a href="#">
           <div><i class="icon-menu"></i><span class="text-label">Menu</span></div>

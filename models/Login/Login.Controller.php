@@ -107,7 +107,7 @@ class LoginController{
       $Existe = $ClienteModel->GetBy("where email = '".$this->Correo."'");
       if ($Existe) {
         $_SESSION['Ecommerce-ClienteKey']      = $ClienteModel->GetClienteKey();
-        $_SESSION['Ecommerce-ClienteNombre']   = $ClienteModel->GetNombre().' '.$ClienteModel->GetApellidos();
+        $_SESSION['Ecommerce-ClienteNombre']   = $ClienteModel->GetNombre();
         $_SESSION['Ecommerce-ClienteEmail']    = $ClienteModel->GetEmail();
         $_SESSION['Ecommerce-ClienteTipo']     = $ClienteModel->GetTipo();
         $_SESSION['Ecommerce_ClienteIngreso']  = $ClienteModel->GetIngreso();
