@@ -506,66 +506,60 @@ try {
     <!-- Toolbar-->
     <div class="toolbar d-flex">
 
-      <div class="toolbar-item  col-md-6" style="display: flex; justify-content: center; align-items: center;">
-        <div class="dropdown">
-          <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Login/seguridad.php';  ?>
+      <div class="toolbar-item d-flex justify-content-center align-items-center">
+        <div>
+          <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
+            <span class="h6 dropdown-toggle"><i class="fi fi-us fis"></i> USD</span>
+          <?php } else { ?>
+            <span class="h6 dropdown-toggle"><i class="fi fi-mx fis"></i> MXN</span>
+          <?php } ?>
+        </div>
+        <div class="toolbar-dropdown cart-dropdown widget-cart">
+          <!-- Tipo de cambio -->
+          <div class="mb-3">
+            <small class="text-muted">Tipo de cambio</small>
+            <h6 class="font-weight-bold mb-0">
+              1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXN
+            </h6>
+          </div>
 
-          <!-- Botón principal -->
-          <button class="btn btn-light" style="margin: 0px !important; padding: 0px !important;" type="button" id="btnPreferencias" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
-              <span class="h6 dropdown-toggle"><i class="fi fi-us fis"></i> USD</span>
-            <?php } else { ?>
-              <span class="h6 dropdown-toggle"><i class="fi fi-mx fis"></i> MXN</span>
-            <?php } ?>
-          </button>
-          <!-- Menú desplegable -->
-          <div class="dropdown-menu dropdown-menu-right p-3" aria-labelledby="btnPreferencias" style="min-width: 250px;">
-            <!-- Tipo de cambio -->
-            <div class="mb-3">
-              <small class="text-muted">Tipo de cambio</small>
-              <h6 class="font-weight-bold mb-0">
-                1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXN
-              </h6>
-            </div>
+          <div class="dropdown-divider"></div>
 
-            <div class="dropdown-divider"></div>
+          <!-- Moneda -->
+          <div class="mb-3" id="dataInterna" primero="<?php echo $_SESSION['AuthUser']; ?>" segundo="<?php echo $_SESSION['AuthPassword']; ?>">
+            <small class="text-muted d-block mb-2">
+              Moneda de visualización
+            </small>
 
-            <!-- Moneda -->
-            <div class="mb-3" id="dataInterna" primero="<?php echo $_SESSION['AuthUser']; ?>" segundo="<?php echo $_SESSION['AuthPassword']; ?>">
-              <small class="text-muted d-block mb-2">
-                Moneda de visualización
-              </small>
-
-              <form id="radioForm" action="" method="POST">
-                <div class="bg-light rounded p-2 mb-2">
-                  <div class="form-check">
-                    <input class="form-check-input" type="radio" name="CurrencySite" id="monedaMXN" value="MXP" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? '' : 'checked'; ?>>
-                    <label class="form-check-label" for="monedaMXN" style="cursor: pointer;">
-                      <span class="font-weight-bold">
-                        <i class="fi fi-mx fis"></i> MXN
-                      </span>
-                      <small class="text-muted d-block">
-                        Peso mexicano
-                      </small>
-                    </label>
-                  </div>
+            <form id="radioForm" action="" method="POST">
+              <div class="bg-light rounded p-2 mb-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="CurrencySite" id="monedaMXN" value="MXP" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? '' : 'checked'; ?>>
+                  <label class="form-check-label" for="monedaMXN" style="cursor: pointer;">
+                    <span class="font-weight-bold">
+                      <i class="fi fi-mx fis"></i> MXN
+                    </span>
+                    <small class="text-muted d-block">
+                      Peso mexicano
+                    </small>
+                  </label>
                 </div>
+              </div>
 
-                <div class="p-2">
-                  <div class="form-check">
-                    <input class="form-check-input" type="radio" name="CurrencySite" id="monedaUSD" value="USD" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? 'checked' : ''; ?>>
-                    <label class="form-check-label" for="monedaUSD" style="cursor: pointer;">
-                      <span class="font-weight-bold">
-                        <i class="fi fi-us fis"></i> USD
-                      </span>
-                      <small class="text-muted d-block">
-                        Dólar estadounidense
-                      </small>
-                    </label>
-                  </div>
+              <div class="p-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="CurrencySite" id="monedaUSD" value="USD" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? 'checked' : ''; ?>>
+                  <label class="form-check-label" for="monedaUSD" style="cursor: pointer;">
+                    <span class="font-weight-bold">
+                      <i class="fi fi-us fis"></i> USD
+                    </span>
+                    <small class="text-muted d-block">
+                      Dólar estadounidense
+                    </small>
+                  </label>
                 </div>
-              </form>
-            </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>
