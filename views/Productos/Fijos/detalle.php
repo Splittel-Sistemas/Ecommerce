@@ -104,7 +104,7 @@ if (count($arrayProductosRelacionados) > 0) {
               WHERE IdProducto = '" . $productoRelacionado['codigo'] . "' LIMIT 1");
 
             $estrellas = $sql_result->fetch_assoc();
-            $estrellas = is_null($estrellas) || $estrellas == false ? 0 : $estrellas;
+            $estrellas = is_null($estrellas['estrellas']) || $estrellas['estrellas'] == false ? 0 : $estrellas['estrellas'];
 
             if ($productoRelacionado['tipo'] == 'fijo') {
               $url = '/fibra-optica/views/Productos/fijos.php?id_prd=' . urlencode($productoRelacionado['codigo']) . '&nom=' . url_amigable($productoRelacionado['descripcion']);
