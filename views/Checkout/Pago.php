@@ -321,13 +321,13 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
           <!-- Debito / Credito -->
           <div class="col-sm-6">
             <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
-              <div class="card-body d-flex flex-column">
+              <div class="card-body d-flex flex-column p-2 pl-4">
                 <div class="form-check">
-                  <input class="form-check-input" onchange="CambioMetodoTarjetaTransferencia()" type="radio" name="metodoContado" id="inputRadioMetodoTarjeta" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;" checked>
-                  <label class="form-check-label h3" for="inputRadioMetodoTarjeta" style="cursor: pointer;">
+                  <input class="form-check-input mt-3" onchange="CambioMetodoTarjetaTransferencia()" type="radio" name="metodoContado" id="inputRadioMetodoTarjeta" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;" checked>
+                  <label class="form-check-label h3 font-weight-bold mb-0 ml-2" for="inputRadioMetodoTarjeta" style="cursor: pointer;">
                     Tarjeta de débito o crédito
                   </label>
-                  <p>Documentos USD o MXN</p>
+                  <p class="ml-2">Documentos USD o MXN</p>
                 </div>
               </div>
             </div>
@@ -336,13 +336,13 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
           <!-- Transferencia -->
           <div class="col-sm-6">
             <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
-              <div class="card-body d-flex flex-column">
+              <div class="card-body d-flex flex-column p-2 pl-4">
                 <div class="form-check">
-                  <input class="form-check-input" onchange="CambioMetodoTarjetaTransferencia()" type="radio" name="metodoContado" id="inputRadioMetodoTransferencia" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;">
-                  <label class="form-check-label h3" for="inputRadioMetodoTransferencia" style="cursor: pointer;">
+                  <input class="form-check-input mt-3" onchange="CambioMetodoTarjetaTransferencia()" type="radio" name="metodoContado" id="inputRadioMetodoTransferencia" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;">
+                  <label class="form-check-label h3 font-weight-bold mb-0 ml-2" for="inputRadioMetodoTransferencia" style="cursor: pointer;">
                     Transferencia interbancaria
                   </label>
-                  <p>Documentos MXN</p>
+                  <p class="ml-2">Documentos MXN</p>
                 </div>
               </div>
             </div>
