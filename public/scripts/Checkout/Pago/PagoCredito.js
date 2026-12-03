@@ -85,6 +85,7 @@ var Verificar = function () {
       if (!response.error) {
         toastAlert('info', '', response.message, 'topRight', "icon-check-circle")
         GlobalCloseModal('modal-datos-verificar-codigo-verificacion')
+        addViewCheckout(document.getElementById("process-4"));
       }
     })
 } 
