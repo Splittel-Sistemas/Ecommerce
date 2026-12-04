@@ -563,11 +563,11 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
                 <?php
                 foreach ($arrayProductosRelacionados as $productoRelacionado) {
                   $sql_result = $mysqli->query("SELECT 
-                    ROUND(SUM(t01.t01_f003)/COUNT(*),2) AS estrellas
-                  FROM t01_comentarios_producto AS t01
-                    LEFT JOIN login_cliente AS t02
-                          ON t01.IdCliente = t02.id_cliente
-                  WHERE IdProducto = '" . $productoRelacionado['codigo'] . "' LIMIT 1");
+                      ROUND(SUM(t01.t01_f003)/COUNT(*),2) AS estrellas
+                    FROM t01_comentarios_producto AS t01
+                      LEFT JOIN login_cliente AS t02
+                            ON t01.IdCliente = t02.id_cliente
+                    WHERE IdProducto = '" . $productoRelacionado['codigo'] . "' LIMIT 1");
 
                   $estrellas = $sql_result->fetch_assoc();
                   $estrellas = is_null($estrellas['estrellas']) || $estrellas['estrellas'] == false ? 0 : $estrellas['estrellas'];
@@ -576,7 +576,12 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
                   $img = file_exists("../../public/images/img_spl/productos/" . $productoRelacionado['codigo'] . "/thumbnail/" . $productoRelacionado['imagen'])
                     ? "../../public/images/img_spl/productos/" . $productoRelacionado['codigo'] . "/thumbnail/" . $productoRelacionado['imagen']
                     : "../../public/images/img_spl/notfound.png";
-                  $descripcion = $productoRelacionado['descripcion'];
+
+                  $descripcion = trim(strip_tags($productoRelacionado['descripcion']));
+
+                  if (mb_strlen($descripcion, 'UTF-8') > 30) {
+                    $descripcion = mb_substr($descripcion, 0, 40, 'UTF-8') . '...';
+                  }
                   $codigo = $productoRelacionado['codigo'];
 
                   $precioCalculado = $productoRelacionado['precio'] - ($productoRelacionado['precio'] * ($productoRelacionado['descuento'] / 100));

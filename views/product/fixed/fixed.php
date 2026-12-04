@@ -1,107 +1,206 @@
 <?php
-if (!class_exists('ComentariosController')) {
-  include $_SERVER['DOCUMENT_ROOT'] . '/fibra-optica/models/Productos/Comentarios.Controller.php';
+if (!class_exists("Connection")) {
+  include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Tools/Connection.php';
 }
-$cn = 1;
-$cn2 = 1;
-$totalElements = count($getProduct->records);
+if (!class_exists("Functions_tools")) {
+  include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Tools/Functions_tools.php';
+}
+
+$tools = new Functions_tools();
+$connection = new Connection();
+$mysqli = $connection->conexion();
+
+$arrayProductosRelacionados = [];
+
 foreach ($getProduct->records as $key => $obj) {
 
-  $urlDetailProduct = "../Productos/fijos.php?id_prd=" . urlencode($obj->ProductoCodigo) . "&nom=" . url_amigable($obj->ProductoDescripcion); #url detalle del producto
-  $urlImg = "../../public/images/img_spl/productos/" . $obj->ProductoCodigo . "/thumbnail/" . $obj->ProductoImgPrincipal; #url imagen del producto
-  $newUrlImg = file_exists($urlImg) ? $urlImg : "../../public/images/img_spl/notfound.png"; # validación si existe $urlImg
-  $calculatePrice = $obj->ProductoPrecio - ($obj->ProductoPrecio * ($obj->Descuento / 100));
-  $priceUSD = bcdiv($calculatePrice, 1, 3);
-  $priceMXN = bcdiv($calculatePrice * $_SESSION['Ecommerce-WS-CurrencyRate'], 1, 3);
+  $sql_result = $mysqli->query("SELECT 
+      ROUND(SUM(t01.t01_f003)/COUNT(*),2) AS estrellas
+    FROM t01_comentarios_producto AS t01
+      LEFT JOIN login_cliente AS t02
+            ON t01.IdCliente = t02.id_cliente
+    WHERE IdProducto = '" . $obj->ProductoCodigo . "' LIMIT 1");
 
- 
+  $estrellas = $sql_result->fetch_assoc();
+
+  $arrayProductosRelacionados[] = [
+    'codigo' => $obj->ProductoCodigo,
+    'descripcion' => $obj->ProductoDescripcion,
+    'imagen' => $obj->ProductoImgPrincipal,
+    'precio' => $obj->ProductoPrecio,
+    'descuento' => $obj->Descuento,
+    'leyenda' => $obj->Leyenda,
+    'estrellas' => is_null($estrellas['estrellas']) || $estrellas['estrellas'] == false ? 0 : $estrellas['estrellas']
+  ];
+}
+
+if (count($arrayProductosRelacionados) > 0) {
 ?>
-  <?php
-  if ($cn % $cn2 == 0) {
-    $cn2 = $cn2 + 4; ?>
-    <div class="row SameHeight col-lg-12">
-    <?php } ?>
-    <div class="<?php echo $columnas ?> d-flex align-items-stretch">
-      <div class="product-card mb-30 " style="height:auto; word-wrap: break-word;">
-        <?=  $variable =$obj->Leyenda != "" ? '<div class="product-badge bg-danger">'.$obj->Leyenda.'</div>' : ""; ?>
+  <style>
+    .badge-descuento {
+      display: inline-block;
+      color: #bc2130;
+      background-color: #FFF5F5;
+      border: 1px solid #bc2130;
+      border-radius: 9px;
+      padding: 3px 12px;
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
 
-        <div class="rating-stars">
+    .badge-descuento-relacionado {
+      display: inline-block;
+      color: #bc2130;
+      background-color: #FFF5F5;
+      border: 1px solid #bc2130;
+      border-radius: 9px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .badge-sin-precio {
+      display: inline-block;
+      color: #bc2130;
+      background-color: #FFF5F5;
+      border: 1px solid #bc2130;
+      border-radius: 9px;
+      padding: 3px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .badge-stock {
+      display: inline-block;
+      color: #008000;
+      background-color: #E0F5E6;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .badge-stock-red {
+      display: inline-block;
+      color: #bc2130;
+      background-color: #FFF5F5;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+
+    .badge-transito {
+      display: inline-block;
+      color: #004A93;
+      background-color: #E1EEFF;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      line-height: 1.3;
+    }
+  </style>
+
+  <div class="row">
+    <?php foreach ($arrayProductosRelacionados as $productoRelacionado) { ?>
+      <div class="col-lg-4 col-md-4 col-sm-6 mb-3 d-flex justify-content-center">
+        <?php
+        $url = '/fibra-optica/views/Productos/fijos.php?id_prd=' . urlencode($productoRelacionado['codigo']) . '&nom=' . url_amigable($productoRelacionado['descripcion']);
+        $img = file_exists("../../public/images/img_spl/productos/" . $productoRelacionado['codigo'] . "/thumbnail/" . $productoRelacionado['imagen'])
+          ? "../../public/images/img_spl/productos/" . $productoRelacionado['codigo'] . "/thumbnail/" . $productoRelacionado['imagen']
+          : "../../public/images/img_spl/notfound.png";
+
+        $descripcion = trim(strip_tags($productoRelacionado['descripcion']));
+
+        if (mb_strlen($descripcion, 'UTF-8') > 30) {
+          $descripcion = mb_substr($descripcion, 0, 40, 'UTF-8') . '...';
+        }
+        $codigo = $productoRelacionado['codigo'];
+
+        $precioCalculado = $productoRelacionado['precio'] - ($productoRelacionado['precio'] * ($productoRelacionado['descuento'] / 100));
+        $precioUSD = number_format($precioCalculado, 3);
+        $precioMXN = number_format($precioCalculado * $_SESSION['Ecommerce-WS-CurrencyRate'], 3);
+        ?>
+
+        <div class="product-card mr-2" style="width: 220px;">
           <?php
-          $ComentariosController = new ComentariosController();
-          $ComentariosController->filter = "WHERE IdProducto = '" . $obj->ProductoCodigo . "'";
-          $Comentarios = $ComentariosController->Comentarios();
-
-          if ($Comentarios->count > 0) {
-            $RecordsComentarios = $Comentarios->records[0];
-            $Promedio = (int)$RecordsComentarios->Promedio;
-            for ($i = 0; $i < 5; $i++) {
-              if ($i < $Promedio) {
+          echo $productoRelacionado['leyenda'] != null && $productoRelacionado['leyenda'] != '' ? '<div class="product-badge bg-danger">' . $productoRelacionado['leyenda'] . '</div>' : "";
           ?>
+
+          <div class="rating-stars">
+            <?php
+            for ($i = 0; $i < 5; $i++) {
+              if ($i < $productoRelacionado['estrellas']) {
+            ?>
                 <i class="icon-star filled"></i>
               <?php } else { ?>
                 <i class="icon-star"></i>
             <?php }
             }
-          } else { ?>
-            <i class="icon-star"></i>
-            <i class="icon-star"></i>
-            <i class="icon-star"></i>
-            <i class="icon-star"></i>
-            <i class="icon-star"></i>
-          <?php }
-          unset($ComentariosController);
-          unset($Comentarios);
-          ?>
-        </div>
-        <a class="product-thumb" href="<?php echo $urlDetailProduct ?>">
-          <img src="<?php echo $newUrlImg ?>" alt="<?php echo $obj->ProductoDescripcion ?>">
-        </a>
-        <div class="product-card-body  classAbsolute ">
-          <div style="height:100%;">
-            <div class="product-category "><a href="<?php echo $urlDetailProduct ?>"><?php echo $obj->ProductoCodigo ?></a></div>
-            <h3 class="product-title "><a href="<?php echo $urlDetailProduct ?>"><?php echo $obj->ProductoDescripcion ?></a>
-            </h3>
-
-            <!-- validar si existe variable de sesión -->
+            ?>
+          </div>
+          <a class="product-thumb" href="<?php echo $url ?>">
+            <img src="<?php echo $img; ?>" alt="<?php echo $descripcion; ?>">
+          </a>
+          <div class="product-card-body">
+            <div class="product-category"><a href="<?php echo $url; ?>"><?php echo $codigo; ?></a></div>
+            <h3 class="product-title mb-1" style="height:60px;"><a href="<?php echo $url ?>"><?php echo $descripcion; ?></a></h3>
             <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
-                <?php if($_SESSION['CurrencySite']=='USD'){?>
-              <h4 class="product-price " data-toggle="tooltip" data-placement="bottom" title="" data-original-title="$<?php echo $priceMXN; ?> MXP">
-                $<?php echo $priceUSD ?> USD
-              </h4>
-              <?php }else{ ?>
-                <h4 class="product-price " data-toggle="tooltip" data-placement="bottom" title="" data-original-title="$<?php echo $priceUSD; ?> USD">
-                $<?php echo $priceMXN ?> MXN
-              </h4>
-              <?php }?>
+              <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
+                <?php if ($productoRelacionado['descuento'] > 0 && $precioUSD > 0) { ?>
+                  <span class="d-block">
+                    <p class="mb-0" style="font-size: 1rem;"><small>Precio de lista:</small></p>
+                    <p class="mb-0" style="font-size: 1rem;"><small><del>$<?php echo number_format($productoRelacionado['precio'], 3); ?> USD</del></small></p>
+
+                    <span class="badge-descuento-relacionado mt-2 mb-2">-<?php echo $productoRelacionado['descuento']; ?>%</span>
+
+                    <p class="mb-0" style="font-size: 1rem;"><small>Tu precio con descuento:</small></p>
+                    <p class="h6 mb-0 font-weight-bold" style="color: #bc2130;">$<?php echo $precioUSD; ?> USD</p>
+                  </span>
+                <?php } else { ?>
+                  <span class="d-block mt-5 mb-5">
+                    <p class="mb-0" style="font-size: 1rem;"><small>Precio:</small></p>
+                    <p class="mb-0" style="font-size: 1rem;"><small>$<?php echo $precioUSD; ?> USD</small></p>
+                  </span>
+                <?php } ?>
+              <?php } else { ?>
+                <?php if ($productoRelacionado['descuento'] > 0 && $precioMXN > 0) { ?>
+                  <span class="d-block">
+                    <p class="mb-0" style="font-size: 1rem;"><small>Precio de lista:</small></p>
+                    <p class="mb-0" style="font-size: 1rem;"><small><del>$<?php echo number_format($productoRelacionado['precio'] * $_SESSION['Ecommerce-WS-CurrencyRate'], 3) ?> MXN</del></small></p>
+
+                    <span class="badge-descuento-relacionado mt-2 mb-2">-<?php echo $productoRelacionado['descuento']; ?>%</span>
+
+                    <p class="mb-0" style="font-size: 1rem;"><small>Tu precio con descuento:</small></p>
+                    <p class="h6 mb-0 font-weight-bold" style="color: #bc2130;">$<?php echo $precioMXN; ?> MXN</p>
+                  </span>
+                <?php } else { ?>
+                  <span class="d-block mt-5 mb-5">
+                    <p class="mb-0" style="font-size: 1rem;"><small>Precio:</small></p>
+                    <p class="mb-0" style="font-size: 1rem;"><small>$<?php echo $precioMXN; ?> MXN</small></p>
+                  </span>
+                <?php } ?>
+              <?php } ?>
+            <?php } ?>
+          </div>
+          <div class="product-button-group">
+            <input type="hidden" name="ProductoCantidad-<?php echo $codigo; ?>" id="ProductoCantidad-<?php echo $codigo; ?>" value="1">
+            <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
+              <a class="product-button" href="javascript:(0)" descuento="<?php echo $productoRelacionado['descuento']; ?>" codigo="<?php echo $codigo; ?>" onclick="AgregarArticulo(this)"><i class="icon-shopping-cart"></i><span>Agregar a carrito</span></a>
+            <?php } else { ?>
+              <a class="product-button" href="../Login/"><i class="icon-shopping-cart"></i><span>Agregar a carrito</span></a>
             <?php } ?>
           </div>
         </div>
-        <div class="product-button-group ">
-        <?php if ($obj->MinimoCompra > 0) { ?>
-            <input type="hidden" name="ProductoCantidad-<?php echo $obj->ProductoCodigo; ?>" id="ProductoCantidad-<?php echo $obj->ProductoCodigo; ?>" value="<?php echo $obj->MinimoCompra;?>">
-          <?php }else{ ?>
-          <input type="hidden" name="ProductoCantidad-<?php echo $obj->ProductoCodigo; ?>" id="ProductoCantidad-<?php echo $obj->ProductoCodigo; ?>" value="1">
-          <?php } ?>
-          <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
-            <a class="product-button" href="javascript:(0)" descuento="<?php echo $obj->Descuento ?>" codigo="<?php echo $obj->ProductoCodigo; ?>" onclick="AgregarArticulo(this)">
-            <?php } else { ?>
-              <a class="product-button" href="../Login/">
-              <?php } ?>
-              <i class="icon-shopping-cart"></i><span>Agregar a carrito</span>
-              </a>
-        </div>
       </div>
-    </div>
-    <?php
-    if ($cn % 4 == 0 || $cn == $totalElements) { ?>
-    </div>
-<?php }
-    $cn++;
-    unset($urlDetailProduct);
-    unset($urlImg);
-    unset($newUrlImg);
-    unset($calculatePrice);
-    unset($priceUSD);
-    unset($priceMXN);
-  }
+    <?php } ?>
+  </div>
+<?php
+}
 ?>
