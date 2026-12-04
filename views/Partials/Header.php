@@ -525,6 +525,7 @@ try {
 
           <div class="dropdown-divider"></div>
 
+          <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Login/seguridad.php';  ?>
           <!-- Moneda -->
           <div class="mb-3" id="dataInterna" primero="<?php echo $_SESSION['AuthUser']; ?>" segundo="<?php echo $_SESSION['AuthPassword']; ?>">
             <small class="text-muted d-block mb-2">
