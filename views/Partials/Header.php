@@ -518,7 +518,7 @@ try {
           <!-- Tipo de cambio -->
           <div class="mb-3">
             <small class="text-muted">Tipo de cambio</small>
-            <h6 class="font-weight-bold mb-0">
+            <h6 class="mb-0">
               1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXN
             </h6>
           </div>
@@ -537,7 +537,7 @@ try {
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="CurrencySite" id="monedaMXN" value="MXP" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? '' : 'checked'; ?>>
                   <label class="form-check-label" for="monedaMXN" style="cursor: pointer;">
-                    <span class="font-weight-bold">
+                    <span>
                       <i class="fi fi-mx fis"></i> MXN
                     </span>
                     <small class="text-muted d-block">
@@ -551,7 +551,7 @@ try {
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="CurrencySite" id="monedaUSD" value="USD" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? 'checked' : ''; ?>>
                   <label class="form-check-label" for="monedaUSD" style="cursor: pointer;">
-                    <span class="font-weight-bold">
+                    <span>
                       <i class="fi fi-us fis"></i> USD
                     </span>
                     <small class="text-muted d-block">
