@@ -6,7 +6,7 @@
 	}
 
 	var mostrarFormDatosEnvioB2B = function(elem){
-		ajaxViews("../../views/Checkout/B2B/DatosEnvio/create.php", "post", "html", { }, 
+		ajax_("../../views/Checkout/B2B/DatosEnvio/create.php", "post", "html", { }, 
 		function(response) {
 			GlobalOpenModal('modal-datos')
     		document.getElementById('modal-body-datos').innerHTML = response
