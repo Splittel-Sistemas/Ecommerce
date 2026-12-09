@@ -102,12 +102,12 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
 
 ?>
 
-<div class="row align-items-stretch">
-  <div class="col-12">
-    <h3>Selecciona cómo deseas pagar</h3>
-  </div>
+<?php if ($_SESSION['Ecommerce-ClienteTipo'] == 'B2B') { ?>
+  <div class="row align-items-stretch">
+    <div class="col-12">
+      <h3>Selecciona cómo deseas pagar</h3>
+    </div>
 
-  <?php if ($_SESSION['Ecommerce-ClienteTipo'] == 'B2B') { ?>
     <!-- CRÉDITO FICRECE -->
     <div class="col-sm-6 mb-3">
       <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
@@ -126,64 +126,64 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
         </div>
       </div>
     </div>
-  <?php } ?>
 
-  <!-- PAGO DE CONTADO -->
-  <div class="col-sm-6 mb-3">
-    <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
-      <div class="card-body d-flex flex-column">
-        <div class="form-check">
-          <input class="form-check-input" onchange="CambioPagoCreditoContado()" type="radio" name="metodoPago" id="inputRadioMetodoPagoContado" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;" <?php echo $_SESSION['Ecommerce-ClienteTipo'] == 'B2B' ? '' : 'checked'; ?>>
-          <label class="form-check-label h3" for="inputRadioMetodoPagoContado" style="cursor: pointer;">Pago de contado</label>
-        </div>
-
-        <div class="flex-grow-1 d-flex flex-column justify-content-center">
-          <div class="d-flex align-items-center py-2 px-2">
-            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mr-3" style="width:55px; height:55px; min-width:55px;">
-              <svg width="27" height="27" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="1.5"
-                stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="1.5" />
-                <path d="M2 9h20" />
-                <path d="M6 15h5" />
-              </svg>
-            </div>
-            <div>
-              <div class="font-weight-bold text-dark">
-                Tarjeta de débito o crédito
-              </div>
-              <div class="text-dark">
-                USD o MXN
-                <span class="text-muted mx-1">·</span>
-                <span style="color: #2196f3;">Openpay</span>
-              </div>
-            </div>
+    <!-- PAGO DE CONTADO -->
+    <div class="col-sm-6 mb-3">
+      <div class="card h-100" style="height:225px; max-height:225px; border-radius: 1rem;">
+        <div class="card-body d-flex flex-column">
+          <div class="form-check">
+            <input class="form-check-input" onchange="CambioPagoCreditoContado()" type="radio" name="metodoPago" id="inputRadioMetodoPagoContado" style=" transform: scale(1.5);accent-color: #c62828;cursor: pointer;" <?php echo $_SESSION['Ecommerce-ClienteTipo'] == 'B2B' ? '' : 'checked'; ?>>
+            <label class="form-check-label h3" for="inputRadioMetodoPagoContado" style="cursor: pointer;">Pago de contado</label>
           </div>
 
-          <hr class="my-1">
-
-          <div class="d-flex align-items-center py-2 px-2">
-            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mr-3" style="width:55px; height:55px; min-width:55px;">
-              <svg width="27" height="27" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" stroke-width="1.5"
-                stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 9h20L12 3 2 9z" />
-                <path d="M4 20h16" />
-                <path d="M3 22h18" />
-                <path d="M6 10v9" />
-                <path d="M10 10v9" />
-                <path d="M14 10v9" />
-                <path d="M18 10v9" />
-              </svg>
-            </div>
-            <div>
-              <div class="font-weight-bold text-dark">
-                Transferencia interbancaria
+          <div class="flex-grow-1 d-flex flex-column justify-content-center">
+            <div class="d-flex align-items-center py-2 px-2">
+              <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mr-3" style="width:55px; height:55px; min-width:55px;">
+                <svg width="27" height="27" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="1.5" />
+                  <path d="M2 9h20" />
+                  <path d="M6 15h5" />
+                </svg>
               </div>
-              <div class="text-dark">
-                MXN
-                <span class="text-muted mx-1">·</span>
-                <span style="color: #2196f3;">Openpay</span>
+              <div>
+                <div class="font-weight-bold text-dark">
+                  Tarjeta de débito o crédito
+                </div>
+                <div class="text-dark">
+                  USD o MXN
+                  <span class="text-muted mx-1">·</span>
+                  <span style="color: #2196f3;">Openpay</span>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-1">
+
+            <div class="d-flex align-items-center py-2 px-2">
+              <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mr-3" style="width:55px; height:55px; min-width:55px;">
+                <svg width="27" height="27" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 9h20L12 3 2 9z" />
+                  <path d="M4 20h16" />
+                  <path d="M3 22h18" />
+                  <path d="M6 10v9" />
+                  <path d="M10 10v9" />
+                  <path d="M14 10v9" />
+                  <path d="M18 10v9" />
+                </svg>
+              </div>
+              <div>
+                <div class="font-weight-bold text-dark">
+                  Transferencia interbancaria
+                </div>
+                <div class="text-dark">
+                  MXN
+                  <span class="text-muted mx-1">·</span>
+                  <span style="color: #2196f3;">Openpay</span>
+                </div>
               </div>
             </div>
           </div>
@@ -191,7 +191,7 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
       </div>
     </div>
   </div>
-</div>
+<?php } ?>
 
 <div class="row">
   <div class="col">
