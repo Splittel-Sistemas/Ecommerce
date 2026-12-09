@@ -277,7 +277,7 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
               <div class="flex-grow-1 small my-2 my-md-0" style="max-width: 35%;">
                 Solicita tu línea de crédito para poder realizar compras con Ficrece en Fibremex.
               </div>
-              <?php if ($informacionPedidoCredito['1100']) { ?>
+              <?php if ($informacionPedidoCredito['tipo'] == 1100) { ?>
                 <div class="ml-md-3 mt-2 mt-md-0">
                   <a href="https://eakai.share.hsforms.com/2e7F_6GvKQtWv49-QJpvdig?__hstc=181257784.3b422524b9902e235f5b8075ecb70132.1785977518183.1796771674035.1796843690858.118&__hssc=181257784.3.1796843690858&__hsfp=ab4138b470d6d328f47c4cb6550afcd9" class="btn btn-danger btn-sm font-weight-bold px-3" style="border-radius: 8px; white-space: nowrap; color: #fff;">
                     Solicitar crédito Ficrece
