@@ -386,13 +386,15 @@ if (count($arrayProductosRelacionados) > 0) {
   </script>
 <?php } ?>
 
-<div class="row mt-5">
-  <div class="col">
-    <span class="text-justify">
-      <?php echo $Obj->DescripcionLarga; ?>
-    </span>
+<?php if ($Obj->DescripcionLarga != '' && $Obj->DescripcionLarga != NULL) { ?>
+  <div class="row mt-5">
+    <div class="col">
+      <p class="text-justify">
+        <?php echo $Obj->DescripcionCeo; ?>
+      </p>
+    </div>
   </div>
-</div>
+<?php } ?>
 
 <div class="row mt-5">
   <div class="col-lg-12 col-md-8 order-md-2">

@@ -501,9 +501,9 @@ var existEcommerce_ = function (Codigo, soloGabinete = false) {
         // agregar descricpión larga
         DescripcionLarga.innerHTML = resultResponse.DescripcionLarga
         if (resultResponse.DescripcionCeo) {
-          //Descripcion_CEO.innerHTML = resultResponse.DescripcionCeo.replace(/(?:\r\n|\r|\n)/g, '<br>');
+          Descripcion_CEO.innerHTML = resultResponse.DescripcionCeo.replace(/(?:\r\n|\r|\n)/g, '<br>');
         } else {
-          //Descripcion_CEO.innerHTML = '';
+          Descripcion_CEO.innerHTML = '';
         }
         if (resultResponse.ProductoDescripcion) {
           DescPrdConf.innerHTML = resultResponse.ProductoDescripcion.replace(/(?:\r\n|\r|\n)/g, '<br>');

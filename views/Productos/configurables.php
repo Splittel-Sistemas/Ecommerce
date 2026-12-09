@@ -275,6 +275,13 @@
 
   </div>
 
+  <div class="container">
+    <div class="row">
+      <div class="col">
+        <p class="text-justify" id="descripcionCEO"></p>
+      </div>
+    </div>
+  </div>
 
   <!-- Product Details-->
   <div class="container padding-bottom-3x mb-2">
