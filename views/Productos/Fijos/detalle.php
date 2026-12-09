@@ -387,6 +387,14 @@ if (count($arrayProductosRelacionados) > 0) {
 <?php } ?>
 
 <div class="row mt-5">
+  <div class="col">
+    <span class="text-justify">
+      <?php echo $Obj->DescripcionLarga; ?>
+    </span>
+  </div>
+</div>
+
+<div class="row mt-5">
   <div class="col-lg-12 col-md-8 order-md-2">
     <ul class="nav nav-tabs justify-content-center" role="tablist">
       <li class="nav-item"><a class="nav-link active" href="#inf1" data-toggle="tab" role="tab">Descripción</a></li>
