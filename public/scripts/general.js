@@ -803,3 +803,73 @@ var LineaCreditoTipoCambio = function () {
     }
   );
 };
+
+function ValidarCP(input) {
+  let codigo_postal = input.value;
+  if (codigo_postal.length > 4) {
+    ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
+      {
+        'codigo_postal': codigo_postal
+      },
+      function (response) {
+        if (response.length !== 0) {
+          document.getElementById('Estado').value = response.value;
+          document.getElementById('Municipio').innerHTML = response.municipios;
+          document.getElementById('Estado').disabled = false;
+          document.getElementById('Municipio').disabled = false;
+        } else {
+          document.getElementById('Estado').value = '';
+          document.getElementById('Municipio').innerHTML = '';
+          document.getElementById('Estado').disabled = true;
+          document.getElementById('Municipio').disabled = true;
+          templateAlert(
+            'warning',
+            "",
+            "codigo postal no encontrado",
+            "topRight",
+            "check-circle"
+          );
+        }
+      });
+  } else {
+    document.getElementById('Estado').value = '';
+    document.getElementById('Municipio').innerHTML = '';
+    document.getElementById('Estado').disabled = true;
+    document.getElementById('Municipio').disabled = true;
+  }
+}
+
+function ValidarCPB2B(input) {
+  let codigo_postal = input.value;
+  if (codigo_postal.length > 4) {
+    ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
+      {
+        'codigo_postal': codigo_postal
+      },
+      function (response) {
+        if (response.length !== 0) {
+          document.getElementById('Estado').value = response.value;
+          document.getElementById('Delegacion').innerHTML = response.municipios;
+          document.getElementById('Estado').disabled = false;
+          document.getElementById('Delegacion').disabled = false;
+        } else {
+          document.getElementById('Estado').value = '';
+          document.getElementById('Delegacion').innerHTML = '';
+          document.getElementById('Estado').disabled = true;
+          document.getElementById('Delegacion').disabled = true;
+          templateAlert(
+            'warning',
+            "",
+            "codigo postal no encontrado",
+            "topRight",
+            "check-circle"
+          );
+        }
+      });
+  } else {
+    document.getElementById('Estado').value = '';
+    document.getElementById('Delegacion').innerHTML = '';
+    document.getElementById('Estado').disabled = true;
+    document.getElementById('Delegacion').disabled = true;
+  }
+}

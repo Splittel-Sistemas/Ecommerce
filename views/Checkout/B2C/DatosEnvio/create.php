@@ -41,7 +41,7 @@
               <input class="form-control form-control-pill" type="text" id="NumeroExterior" name="NumeroExterior" placeholder="Numero exterior" value="<?php echo $DatosEnvio->GetNumeroExterior() ?>" autocomplete="off">
             </div>
             <div class="form-group">
-              <input class="form-control form-control-pill" type="text" id="CodigoPostal" name="CodigoPostal" placeholder="Código postal" value="<?php echo $DatosEnvio->GetCodigoPostal() ?>" autocomplete="off">
+              <input onkeyup="ValidarCP(this)" class="form-control form-control-pill" type="text" id="CodigoPostal" name="CodigoPostal" placeholder="Código postal" value="<?php echo $DatosEnvio->GetCodigoPostal() ?>" autocomplete="off">
             </div>
             <div class="form-group">
               <select class="form-control form-control-pill" id="Estado" name="Estado" onchange="showMunicipios(this, 'Municipio')">

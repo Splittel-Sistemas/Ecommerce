@@ -104,8 +104,8 @@
           $DatosEnvio->SetNumeroExterior($this->Tool->validate_isset_post('NumeroExterior'));
           $DatosEnvio->SetNumeroInterior($this->Tool->validate_isset_post('NumeroInterior'));
           $DatosEnvio->SetCodigoPostal($this->Tool->validCodigoPostal('CodigoPostal', 'Codigo Postal', true));
-          $DatosEnvio->SetEstado($this->Tool->validate_isset_post('Estado'));
-          $DatosEnvio->SetMunicipio($this->Tool->validate_isset_post('Municipio'));
+          $DatosEnvio->SetEstado($this->Tool->validCodigoPostal('Estado', 'Estado', true));
+          $DatosEnvio->SetMunicipio($this->Tool->validCodigoPostal('Municipio', 'Municipio', true));
           $DatosEnvio->SetDelegacion($this->Tool->validate_isset_post('Delegacion'));
           $DatosEnvio->SetColonia($this->Tool->validate_isset_post('Colonia'));
           $DatosEnvio->SetReferencia($this->Tool->validate_isset_post('Referencia'));

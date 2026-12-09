@@ -55,7 +55,7 @@ if (isset($_POST['AddressName'])) {
             </div>
             <div class="col-sm-12 form-group">
               <!-- <label>Código Postal <strong class="text-danger">*</strong></label> -->
-              <input class="form-control form-control-pill" type="text" id="CodigoPostal" name="CodigoPostal" value="<?php echo $obj->ZipCode ?>" placeholder="Código Postal *">
+              <input onkeyup="ValidarCPB2B(this)" class="form-control form-control-pill" type="text" id="CodigoPostal" name="CodigoPostal" value="<?php echo $obj->ZipCode ?>" placeholder="Código Postal *">
             </div>
           </div>
           <div class="row">

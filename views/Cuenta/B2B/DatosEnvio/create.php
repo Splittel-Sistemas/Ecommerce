@@ -45,7 +45,7 @@
     </div>
     <div class="col-sm-6 form-group">
       <label>Código Postal <strong class="text-danger">*</strong></label>
-      <input class="form-control form-control-sm" type="text" id="CodigoPostal" name="CodigoPostal" value="<?php echo $obj->ZipCode ?>">
+      <input onkeyup="ValidarCPB2B(this)" class="form-control form-control-sm" type="text" id="CodigoPostal" name="CodigoPostal" value="<?php echo $obj->ZipCode ?>">
     </div>
   </div>
   <div class="row">
