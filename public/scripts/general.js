@@ -825,7 +825,7 @@ function ValidarCP(input) {
           templateAlert(
             'warning',
             "",
-            "codigo postal no encontrado",
+            "No se encontro el código postal. Verifique la información o contacte a su ejecutivo.",
             "topRight",
             "check-circle"
           );
@@ -860,7 +860,7 @@ function ValidarCPB2B(input) {
           templateAlert(
             'warning',
             "",
-            "codigo postal no encontrado",
+            "No se encontro el código postal. Verifique la información o contacte a su ejecutivo.",
             "topRight",
             "check-circle"
           );
