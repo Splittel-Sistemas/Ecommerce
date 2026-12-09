@@ -84,9 +84,11 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
         $informacionPedidoCredito['tipo'] = -100;
         $informacionPedidoCredito['mensaje'] = 'Error en la obtención del socio comercial.';
       }
-
-      if ($informacionPedidoCredito['tipo'] == 0) {
-      }
+    } elseif ($informacionPedidoCredito['tipo'] == 1100) {
+      $resultado['mensaje'] = 'Sin línea de crédito. Por favor, contacta a tu ejecutivo para más información.';
+      $informacionPedidoCredito['limite'] = 0;
+      $informacionPedidoCredito['saldoUsado'] = 0;
+      $informacionPedidoCredito['disponible'] = 0;
     } elseif ($informacionPedidoCredito['tipo'] == 1300) {
       $resultado['mensaje'] = 'Tu línea de crédito ha sido excedida. Por favor, contacta a tu ejecutivo para más información.';
     } elseif ($informacionPedidoCredito['tipo'] == 1200) {
@@ -220,7 +222,7 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
                 <span class="text-dark">USD <?php echo number_format($informacionPedidoCredito['saldoUsado'], 3); ?></span>
               </div>
 
-              <div class="d-flex justify-content-between align-items-center py-2 px-2 my-1 <?php echo $informacionPedidoCredito['tipo'] == 9999 || $informacionPedidoCredito['tipo'] == 1300 ? 'alert-warning' : (($informacionPedidoCredito['tipo'] == 0) ? 'alert-success' : 'alert-danger') ?> font-weight-bold text-dark" style="border-radius: .5rem;">
+              <div class="d-flex justify-content-between align-items-center py-2 px-2 my-1 <?php echo $informacionPedidoCredito['tipo'] == 9999 || $informacionPedidoCredito['tipo'] == 1300 || $informacionPedidoCredito['tipo'] == 1100 ? 'alert-warning' : (($informacionPedidoCredito['tipo'] == 0) ? 'alert-success' : 'alert-danger') ?> font-weight-bold text-dark" style="border-radius: .5rem;">
                 <span>Crédito disponible</span>
                 <span>USD <?php echo number_format($informacionPedidoCredito['disponible'], 3); ?></span>
               </div>
@@ -239,7 +241,7 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
 
               <div class="d-flex justify-content-between align-items-center py-2 px-2 border-bottom">
                 <span class="text-dark">Estado de la línea</span>
-                <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
+                <?php if ($informacionPedidoCredito['tipo'] == 9999 || $informacionPedidoCredito['tipo'] == 1100) { ?>
                   <span class="badge badge-pill badge-secondary px-3 py-1 font-weight-normal">
                     &#8854; Sin crédito
                   </span>
@@ -265,14 +267,23 @@ if (isset($_SESSION["Ecommerce-PedidoKey"])) {
             </div>
           </div>
 
-          <?php if ($informacionPedidoCredito['tipo'] == 9999) { ?>
+          <?php if ($informacionPedidoCredito['tipo'] == 9999 || $informacionPedidoCredito['tipo'] == 1100) { ?>
             <div class="alert alert-warning d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
               <div class="font-weight-bold text-warning d-flex align-items-center">
                 <span class="badge badge-warning badge-pill mr-2">&#9888;</span>
                 <span>No cuentas con una línea de crédito Ficrece activa.</span>
               </div>
-              <span class="mx-3 text-muted d-none d-md-inline">|</span>
-              <span class="text-body small">Solicita tu línea de crédito para poder realizar compras con Ficrece en Fibremex.</span>
+              <span class="mx-3 text-muted d-none d-md-block">|</span>
+              <div class="flex-grow-1 small my-2 my-md-0" style="max-width: 35%;">
+                Solicita tu línea de crédito para poder realizar compras con Ficrece en Fibremex.
+              </div>
+              <?php if ($informacionPedidoCredito['1100']) { ?>
+                <div class="ml-md-3 mt-2 mt-md-0">
+                  <a href="https://eakai.share.hsforms.com/2e7F_6GvKQtWv49-QJpvdig?__hstc=181257784.3b422524b9902e235f5b8075ecb70132.1785977518183.1796771674035.1796843690858.118&__hssc=181257784.3.1796843690858&__hsfp=ab4138b470d6d328f47c4cb6550afcd9" class="btn btn-danger btn-sm font-weight-bold px-3" style="border-radius: 8px; white-space: nowrap; color: #fff;">
+                    Solicitar crédito Ficrece
+                  </a>
+                </div>
+              <?php } ?>
             </div>
           <?php } elseif ($informacionPedidoCredito['tipo'] == 1300) { ?>
             <div class="alert alert-warning d-flex flex-wrap align-items-center mt-4 mb-0 py-2 px-3" role="alert" style="border-radius: 1rem;">
