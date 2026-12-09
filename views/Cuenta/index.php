@@ -144,7 +144,12 @@ if (!isset($_SESSION['Ecommerce-ClienteKey'])) {
         let Delegacion = document.getElementById('Delegacion')
         let x = document.getElementById("Estado").selectedIndex;
         let y = document.getElementById("Estado").options;
-        let EstadoDescripcion = y[x].text
+        let EstadoDescripcion = y[x].text;
+
+        if (Estado.value == '' || Delegacion.value == '') {
+          templateAlert('danger', "", 'Falata el estado o la delegacion', "topRight", "icon-slash");
+          return;
+        }
 
         ajax_("../../models/WebService/BussinesPartner/UpdateAddressBussinesPartner.php", "POST", "JSON", {
             Action: 'create',
