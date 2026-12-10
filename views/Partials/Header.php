@@ -455,7 +455,13 @@ try {
   <div class="topbar d-flex justify-content-between">
     <!-- Logo-->
     <div class="site-branding d-flex">
-      <a class="site-logo align-self-center" href="../Home/"><img src="../../public/images/img/logo/logo.png" alt="Fibremex"></a>
+      <a class="site-logo align-self-center" href="../Home/">
+        <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
+          <img src="../../public/images/img/logo/Logo_FMXstore.svg" alt="Fibremex">
+        <?php } else { ?>
+          <img src="../../public/images/img/logo/logo.png" alt="Fibremex">
+        <?php } ?>
+      </a>
     </div>
 
 
@@ -509,9 +515,9 @@ try {
       <div class="toolbar-item d-flex justify-content-center align-items-center">
         <div>
           <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
-            <span class="h6 dropdown-toggle"><i class="fi fi-us fis"></i> USD</span>
+            <span class="h6 dropdown-toggle"><img src="../../public/images/img_spl/iconos/USD.png" alt="" width="20"> USD</span>
           <?php } else { ?>
-            <span class="h6 dropdown-toggle"><i class="fi fi-mx fis"></i> MXN</span>
+            <span class="h6 dropdown-toggle"><img src="../../public/images/img_spl/iconos/MXN.png" alt="" width="20"> MXN</span>
           <?php } ?>
         </div>
         <div class="toolbar-dropdown cart-dropdown widget-cart">
@@ -538,7 +544,7 @@ try {
                   <input class="form-check-input" type="radio" name="CurrencySite" id="monedaMXN" value="MXP" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? '' : 'checked'; ?>>
                   <label class="form-check-label" for="monedaMXN" style="cursor: pointer;">
                     <span>
-                      <i class="fi fi-mx fis"></i> MXN
+                      <img src="../../public/images/img_spl/iconos/MXN.png" alt="" width="20"> MXN
                     </span>
                     <small class="text-muted d-block">
                       Peso mexicano
@@ -552,7 +558,7 @@ try {
                   <input class="form-check-input" type="radio" name="CurrencySite" id="monedaUSD" value="USD" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? 'checked' : ''; ?>>
                   <label class="form-check-label" for="monedaUSD" style="cursor: pointer;">
                     <span>
-                      <i class="fi fi-us fis"></i> USD
+                      <img src="../../public/images/img_spl/iconos/USD.png" alt="" width="20"> USD
                     </span>
                     <small class="text-muted d-block">
                       Dólar estadounidense

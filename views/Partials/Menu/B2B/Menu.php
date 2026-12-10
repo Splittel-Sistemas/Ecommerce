@@ -1,3 +1,18 @@
+ <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
+   <style>
+     .site-header .site-menu {
+       background-color: #3b3b3b;
+     }
+
+     .site-header .navbar {
+      border-bottom: 1px solid #2c2c2c;
+     }
+
+     .site-header .site-menu ul>li>a {
+       color: #fff;
+     }
+   </style>
+ <?php } ?>
  <!-- Navbar-->
  <div class="navbar">
    <div class="btn-group categories-btn">

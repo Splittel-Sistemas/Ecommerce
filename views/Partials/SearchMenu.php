@@ -401,6 +401,7 @@ if (trim($descripcionBusqueda) != '') {
             )
             AND cp.activo='si' AND (cp.codigo_configurable='' OR cp.configurablefijo='si')
             AND ms.id_subcategoria IS NOT NULL
+            AND cp.existencia > 0
 
         UNION ALL
 
@@ -468,7 +469,6 @@ if (trim($descripcionBusqueda) != '') {
             )
             AND msn1.activo='si'
             AND msn1.id_subcategoria NOT IN ('S000014', 'S000019', 'S000020', 'S000029', 'S000034', 'S000035', 'S000036')
-
         ORDER BY relevancia DESC
         ");
 
