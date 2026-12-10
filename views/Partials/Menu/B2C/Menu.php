@@ -5,11 +5,19 @@
      }
 
      .site-header .navbar {
-      border-bottom: 1px solid #2c2c2c;
+       border-bottom: 1px solid #2c2c2c;
      }
 
      .site-header .site-menu ul>li>a {
        color: #fff;
+     }
+
+     .item-custom-toolbar.text-custom-toolbar {
+       color: #fff !important;
+     }
+
+     .item-custom-toolbar.text-custom-toolbar:hover {
+       color: #2c2c2c !important;
      }
    </style>
  <?php } ?>
@@ -129,12 +137,68 @@
    </nav>
    <!-- Toolbar ( Put toolbar here only if you enable sticky navbar )-->
    <div class="toolbar">
-     <div class="toolbar-inner">
-       <div class="toolbar-item"><a href="javascript:void(0);">
-           <div><span class="text-label "><strong>TIPO DE CAMBIO</strong><br />1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXP</span></div>
-         </a></div>
-       <div class="toolbar-item" id="ListResumenProductosCarritoMovil">
+     <div class="toolbar-inner d-flex">
+       <div class="toolbar-item d-flex justify-content-center align-items-center <?php echo (isset($_SESSION['Ecommerce-ClienteKey'])) ? 'item-custom-toolbar text-custom-toolbar' : '' ?>" style="min-width: 100px !important;">
+         <div>
+           <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
+             <span class="dropdown-toggle"><img src="../../public/images/img_spl/iconos/USD.png" alt="" width="20"> USD</span>
+           <?php } else { ?>
+             <span class="dropdown-toggle"><img src="../../public/images/img_spl/iconos/MXN.png" alt="" width="20"> MXN</span>
+           <?php } ?>
+         </div>
+         <div class="toolbar-dropdown cart-dropdown widget-cart">
+           <!-- Tipo de cambio -->
+           <div class="mb-3">
+             <small class="text-muted">Tipo de cambio</small>
+             <h6 class="mb-0">
+               1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXN
+             </h6>
+           </div>
+
+           <div class="dropdown-divider"></div>
+
+           <!-- Moneda -->
+           <div class="mb-3">
+             <small class="text-muted d-block mb-2">
+               Moneda de visualización
+             </small>
+
+             <form id="radioForm" action="" method="POST">
+               <div class="bg-light rounded p-2 mb-2">
+                 <div class="form-check">
+                   <input class="form-check-input" type="radio" name="CurrencySite" id="monedaMXN" value="MXP" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? '' : 'checked'; ?>>
+                   <label class="form-check-label" for="monedaMXN" style="cursor: pointer;">
+                     <span>
+                       <img src="../../public/images/img_spl/iconos/MXN.png" alt="" width="20"> MXN
+                     </span>
+                     <small class="text-muted d-block">
+                       Peso mexicano
+                     </small>
+                   </label>
+                 </div>
+               </div>
+
+               <div class="p-2">
+                 <div class="form-check">
+                   <input class="form-check-input" type="radio" name="CurrencySite" id="monedaUSD" value="USD" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? 'checked' : ''; ?>>
+                   <label class="form-check-label" for="monedaUSD" style="cursor: pointer;">
+                     <span>
+                       <img src="../../public/images/img_spl/iconos/USD.png" alt="" width="20"> USD
+                     </span>
+                     <small class="text-muted d-block">
+                       Dólar estadounidense
+                     </small>
+                   </label>
+                 </div>
+               </div>
+             </form>
+           </div>
+         </div>
+       </div>
+       <div class="toolbar-item" id="ListResumenProductosCarritoMovil" style="min-width: 80px !important;" data-ok="B2B">
+         <?php $movile = true; ?>
          <?php include $_SERVER['DOCUMENT_ROOT'] . '/fibra-optica/views/Carrito/Resumen/index.php'; ?>
+         <?php unset($movile) ?>
        </div>
      </div>
    </div>
