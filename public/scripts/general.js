@@ -806,7 +806,7 @@ var LineaCreditoTipoCambio = function () {
 
 function ValidarCP(input) {
   let codigo_postal = input.value;
-  if (codigo_postal.length > 4) {
+  if (codigo_postal.length == 5) {
     ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
       {
         'codigo_postal': codigo_postal
@@ -815,13 +815,11 @@ function ValidarCP(input) {
         if (response.length !== 0) {
           document.getElementById('Estado').value = response.value;
           document.getElementById('Municipio').innerHTML = response.municipios;
-          document.getElementById('Estado').disabled = false;
-          document.getElementById('Municipio').disabled = false;
+          document.getElementById('Colonia').value = response.colonia;
         } else {
           document.getElementById('Estado').value = '';
           document.getElementById('Municipio').innerHTML = '';
-          document.getElementById('Estado').disabled = true;
-          document.getElementById('Municipio').disabled = true;
+          document.getElementById('Colonia').value = '';
           templateAlert(
             'warning',
             "",
@@ -834,14 +832,13 @@ function ValidarCP(input) {
   } else {
     document.getElementById('Estado').value = '';
     document.getElementById('Municipio').innerHTML = '';
-    document.getElementById('Estado').disabled = true;
-    document.getElementById('Municipio').disabled = true;
+    document.getElementById('Colonia').value = '';
   }
 }
 
 function ValidarCPB2B(input) {
   let codigo_postal = input.value;
-  if (codigo_postal.length > 4) {
+  if (codigo_postal.length == 5) {
     ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
       {
         'codigo_postal': codigo_postal
@@ -850,13 +847,11 @@ function ValidarCPB2B(input) {
         if (response.length !== 0) {
           document.getElementById('Estado').value = response.value;
           document.getElementById('Delegacion').innerHTML = response.municipios;
-          document.getElementById('Estado').disabled = false;
-          document.getElementById('Delegacion').disabled = false;
+          document.getElementById('Colonia').value = response.colonia;
         } else {
           document.getElementById('Estado').value = '';
           document.getElementById('Delegacion').innerHTML = '';
-          document.getElementById('Estado').disabled = true;
-          document.getElementById('Delegacion').disabled = true;
+          document.getElementById('Colonia').value = '';
           templateAlert(
             'warning',
             "",
@@ -869,7 +864,6 @@ function ValidarCPB2B(input) {
   } else {
     document.getElementById('Estado').value = '';
     document.getElementById('Delegacion').innerHTML = '';
-    document.getElementById('Estado').disabled = true;
-    document.getElementById('Delegacion').disabled = true;
+    document.getElementById('Colonia').value = '';
   }
 }

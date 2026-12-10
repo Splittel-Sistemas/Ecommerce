@@ -44,7 +44,7 @@
               <input onkeyup="ValidarCP(this)" class="form-control form-control-pill" type="text" id="CodigoPostal" name="CodigoPostal" placeholder="Código postal" value="<?php echo $DatosEnvio->GetCodigoPostal() ?>" autocomplete="off">
             </div>
             <div class="form-group">
-              <select class="form-control form-control-pill" id="Estado" name="Estado" onchange="showMunicipios(this, 'Municipio')">
+              <select class="form-control form-control-pill" id="Estado" name="Estado" disabled>
               <?php 
                 if (!class_exists('Estados')) {
                   include $_SERVER["DOCUMENT_ROOT"].'/fibra-optica/models/Tools/Estados.php';
@@ -59,7 +59,7 @@
               </select>
             </div>
             <div class="form-group">
-              <select class="form-control form-control-pill" id="Municipio" name="Municipio">
+              <select class="form-control form-control-pill" id="Municipio" name="Municipio" disabled>
                 
               </select>
             </div>
@@ -67,7 +67,7 @@
               <input class="form-control form-control-pill" type="text" id="Delegacion" name="Delegacion" placeholder="Delegación" value="<?php echo $DatosEnvio->GetDelegacion() ?>" autocomplete="off">
             </div>
             <div class="form-group">
-              <input class="form-control form-control-pill" type="text" id="Colonia" name="Colonia" placeholder="Colonia" value="<?php echo $DatosEnvio->GetColonia() ?>" autocomplete="off">
+              <input disabled class="form-control form-control-pill" type="text" id="Colonia" name="Colonia" placeholder="Colonia" value="<?php echo $DatosEnvio->GetColonia() ?>" autocomplete="off">
             </div>
             <div class="form-group">
               <textarea  class="form-control form-control-pill" name="Referencia" id="Referencia" rows="3" placeholder="Referencia"><?php echo $DatosEnvio->GetReferencia() ?></textarea>

@@ -5,6 +5,7 @@ include_once $_SERVER['DOCUMENT_ROOT'] . '/fibra-optica/models/Tools/Municipios.
 
 $estado = '';
 $municipio = '';
+$colonia = '';
 $slug = '';
 
 if (isset($_POST['codigo_postal'])) {
@@ -36,12 +37,13 @@ if (isset($_POST['codigo_postal'])) {
         $estado = $data['estado'];
         $municipio = $data['municipio'];
         $slug = $data['estado_slug'];
+        $colonia = $data['asentamientos'][0]['nombre'];
     }
 }
 
 $res = [];
 
-if ($estado != '' && $municipio != '' && $slug != '') {
+if ($estado != '' && $municipio != '' && $slug != '' && $colonia != '') {
     $estadosModelo = new Estados();
     $estados = $estadosModelo->CountryWithCitys['Mexico'];
 
@@ -64,6 +66,8 @@ if ($estado != '' && $municipio != '' && $slug != '') {
             }
             $res['municipios'] .= '<option value="' . $municipioActual . '" ' . $seleccion . '>' . $municipioActual . '</option>';
         }
+
+        $res['colonia'] = $colonia;
     }
 }
 

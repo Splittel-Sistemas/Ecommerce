@@ -40,18 +40,18 @@
   </div>
   <div class="row">
     <div class="col-sm-6 form-group">
-      <label>Colonia <strong class="text-danger">*</strong></label>
-      <input class="form-control form-control-sm" type="text" id="Colonia" name="Colonia" value="<?php echo $obj->Block ?>">
-    </div>
-    <div class="col-sm-6 form-group">
       <label>Código Postal <strong class="text-danger">*</strong></label>
       <input onkeyup="ValidarCPB2B(this)" class="form-control form-control-sm" type="text" id="CodigoPostal" name="CodigoPostal" value="<?php echo $obj->ZipCode ?>">
+    </div>
+    <div class="col-sm-6 form-group">
+      <label>Colonia <strong class="text-danger">*</strong></label>
+      <input disabled class="form-control form-control-sm" type="text" id="Colonia" name="Colonia" value="<?php echo $obj->Block ?>">
     </div>
   </div>
   <div class="row">
     <div class="col-sm-6 form-group">
       <label>Estado <strong class="text-danger">*</strong></label>
-      <select class="form-control form-control-sm" id="Estado" name="Estado" onchange="showMunicipios(this, 'Delegacion')">
+      <select class="form-control form-control-sm" id="Estado" name="Estado" disabled>
         <?php 
           include $_SERVER["DOCUMENT_ROOT"]."/fibra-optica/models/Tools/Estados.php";
 
@@ -66,7 +66,7 @@
     </div>
     <div class="col-sm-6 form-group">
       <label>Delegación <strong class="text-danger">*</strong></label>
-      <select class="form-control form-control-sm"  id="Delegacion" name="Delegacion">
+      <select class="form-control form-control-sm"  id="Delegacion" name="Delegacion" disabled>
       <?php 
         if (isset($_POST['AddressName'])) {
           $_POST['CiudadKey'] = $obj->State;
