@@ -806,20 +806,22 @@ var LineaCreditoTipoCambio = function () {
 
 function ValidarCP(input) {
   let codigo_postal = input.value;
+  let colonia = document.getElementById('Colonia');
   if (codigo_postal.length == 5) {
     ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
       {
-        'codigo_postal': codigo_postal
+        'codigo_postal': codigo_postal,
+        'colonia' : colonia.dataset.colonia
       },
       function (response) {
         if (response.length !== 0) {
           document.getElementById('Estado').value = response.value;
           document.getElementById('Municipio').innerHTML = response.municipios;
-          document.getElementById('Colonia').value = response.colonia;
+          document.getElementById('Colonia').innerHTML = response.colonia;
         } else {
           document.getElementById('Estado').value = '';
           document.getElementById('Municipio').innerHTML = '';
-          document.getElementById('Colonia').value = '';
+          document.getElementById('Colonia').innerHTML = '';
           templateAlert(
             'warning',
             "",
@@ -832,26 +834,28 @@ function ValidarCP(input) {
   } else {
     document.getElementById('Estado').value = '';
     document.getElementById('Municipio').innerHTML = '';
-    document.getElementById('Colonia').value = '';
+    document.getElementById('Colonia').innerHTML = '';
   }
 }
 
 function ValidarCPB2B(input) {
   let codigo_postal = input.value;
+  let colonia = document.getElementById('Colonia');
   if (codigo_postal.length == 5) {
     ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
       {
-        'codigo_postal': codigo_postal
+        'codigo_postal': codigo_postal,
+        'colonia' : colonia.dataset.colonia
       },
       function (response) {
         if (response.length !== 0) {
           document.getElementById('Estado').value = response.value;
           document.getElementById('Delegacion').innerHTML = response.municipios;
-          document.getElementById('Colonia').value = response.colonia;
+          document.getElementById('Colonia').innerHTML = response.colonia;
         } else {
           document.getElementById('Estado').value = '';
           document.getElementById('Delegacion').innerHTML = '';
-          document.getElementById('Colonia').value = '';
+          document.getElementById('Colonia').innerHTML = '';
           templateAlert(
             'warning',
             "",
@@ -864,6 +868,6 @@ function ValidarCPB2B(input) {
   } else {
     document.getElementById('Estado').value = '';
     document.getElementById('Delegacion').innerHTML = '';
-    document.getElementById('Colonia').value = '';
+    document.getElementById('Colonia').innerHTML = '';
   }
 }

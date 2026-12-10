@@ -54,7 +54,8 @@ if (isset($_POST['AddressName'])) {
             </div>
             <div class="col-sm-12 form-group">
               <!-- <label>Colonia <strong class="text-danger">*</strong></label> -->
-              <input disabled class="form-control form-control-pill" type="text" id="Colonia" name="Colonia" value="<?php echo $obj->Block ?>" placeholder="Colonia *">
+              <select class="form-control form-control-pill" id="Colonia" name="Colonia" data-colonia="<?php echo $obj->Block ?>">
+              </select>
             </div>
           </div>
           <div class="row">

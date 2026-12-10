@@ -45,7 +45,8 @@
     </div>
     <div class="col-sm-6 form-group">
       <label>Colonia <strong class="text-danger">*</strong></label>
-      <input disabled class="form-control form-control-sm" type="text" id="Colonia" name="Colonia" value="<?php echo $obj->Block ?>">
+      <select class="form-control form-control-sm" id="Colonia" name="Colonia" data-colonia="<?php echo $obj->Block ?>">
+      </select>
     </div>
   </div>
   <div class="row">

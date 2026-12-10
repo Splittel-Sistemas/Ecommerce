@@ -7,6 +7,7 @@ $estado = '';
 $municipio = '';
 $colonia = '';
 $slug = '';
+$coloniaBusqueda = isset($_POST['colonia']) ? $_POST['colonia'] : '';
 
 if (isset($_POST['codigo_postal'])) {
     $codigoPostal = trim($_POST['codigo_postal']);
@@ -37,7 +38,14 @@ if (isset($_POST['codigo_postal'])) {
         $estado = $data['estado'];
         $municipio = $data['municipio'];
         $slug = $data['estado_slug'];
-        $colonia = $data['asentamientos'][0]['nombre'];
+        foreach ($data['asentamientos'] as $asentamiento) {
+            if ($asentamiento['nombre'] == $coloniaBusqueda) {
+                $seleccion = 'selected';
+            } else {
+                $seleccion = '';
+            }
+            $colonia .= '<option value="' . $asentamiento['nombre'] . '" ' . $seleccion . '>' . $asentamiento['nombre'] . '</option>';
+        }
     }
 }
 

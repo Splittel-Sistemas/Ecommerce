@@ -197,6 +197,7 @@ if (!isset($_SESSION['Ecommerce-ClienteKey'])) {
           function(response) {
             modal.open();
             modal.setContent(response);
+            ValidarCPB2B(document.getElementById('CodigoPostal'));
           })
       }
     </script>
