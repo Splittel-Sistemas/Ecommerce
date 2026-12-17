@@ -1,3 +1,4 @@
+<?php @session_start(); ?>
 <!DOCTYPE html>
 <html lang="es">
 
@@ -5,7 +6,6 @@
 
   <!-- <title> Contacto </title> -->
   <?php 
-  @session_start();
   if (!isset($_SESSION['Ecommerce-ClienteKey'])) {
     header('Location: ../Login/index.php?url=../Ficrece/Create.php');
     exit;

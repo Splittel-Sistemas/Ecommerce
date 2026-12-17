@@ -21,70 +21,432 @@ if (!class_exists("SolucionesTopController")) {
 }
 # si no existe la $_SESSION['Ecommerce-WS-CurrencyRate']
 //if (!isset($_SESSION['Ecommerce-WS-CurrencyRate']) || $_SESSION['Ecommerce-WS-CurrencyRate'] == 'N/D') {
-  if (!class_exists("GetCurrencyRateController")) {
-    include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/WebService/Currency/GetCurrencyRate.Controller.php';
-  }
-  try {
-    # obtención tipo de cambio 
-    $GetCurrencyRateController = new GetCurrencyRateController();
-    $resultGetCurrencyRateController = $GetCurrencyRateController->get();
-    // print_r($resultGetCurrencyRateController);
-    $resultGetCurrencyRateController = $resultGetCurrencyRateController->GetCurrencyRateResult;
-    $ErrorCode = $resultGetCurrencyRateController->ErrorCode;
-    $_SESSION['Ecommerce-WS-CurrencyRate'] = $ErrorCode == 0 ? $resultGetCurrencyRateController->Record->Rate : 'N/D';
-  } catch (Exception $e) {
-    unset($_SESSION['Ecommerce-WS-CurrencyRate']);
-    $Message = "No se pudo obtener tipo de cambio";
-    $ErrorCode = -703;
-  }
+if (!class_exists("GetCurrencyRateController")) {
+  include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/WebService/Currency/GetCurrencyRate.Controller.php';
+}
+try {
+  # obtención tipo de cambio 
+  $GetCurrencyRateController = new GetCurrencyRateController();
+  $resultGetCurrencyRateController = $GetCurrencyRateController->get();
+  // print_r($resultGetCurrencyRateController);
+  $resultGetCurrencyRateController = $resultGetCurrencyRateController->GetCurrencyRateResult;
+  $ErrorCode = $resultGetCurrencyRateController->ErrorCode;
+  $_SESSION['Ecommerce-WS-CurrencyRate'] = $ErrorCode == 0 ? $resultGetCurrencyRateController->Record->Rate : 'N/D';
+} catch (Exception $e) {
+  unset($_SESSION['Ecommerce-WS-CurrencyRate']);
+  $Message = "No se pudo obtener tipo de cambio";
+  $ErrorCode = -703;
+}
 //}
 
 ?>
 <script>
-  let CurrencyRate='<?php echo $_SESSION['Ecommerce-WS-CurrencyRate']?>'
-  let CurrencySite='<?php echo $_SESSION['CurrencySite']?>'
-  
+  let CurrencyRate = '<?php echo $_SESSION['Ecommerce-WS-CurrencyRate'] ?>'
+  let CurrencySite = '<?php echo $_SESSION['CurrencySite'] ?>'
 </script>
 <!-- Header-->
 <style>
-.item-font{
-  font-size: 11px !important;
-}
-.containersearch{
+  .item-font {
+    font-size: 11px !important;
+  }
+
+  .containersearch {
     font-size: 11px !important;
     font-weight: 400;
     line-height: 1.5;
-}
+  }
+
   /* Tamaño del scroll */
-.containersearch::-webkit-scrollbar {
-  width: 4px;
-}
+  .containersearch::-webkit-scrollbar {
+    width: 4px;
+  }
 
- /* Estilos barra (thumb) de scroll */
-.containersearch::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 4px;
-}
+  /* Estilos barra (thumb) de scroll */
+  .containersearch::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+  }
 
-.containersearch::-webkit-scrollbar-thumb:active {
-  background-color: #999999;
-}
+  .containersearch::-webkit-scrollbar-thumb:active {
+    background-color: #999999;
+  }
 
-.containersearch::-webkit-scrollbar-thumb:hover {
-  background: #b3b3b3;
-  box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.2);
-}
+  .containersearch::-webkit-scrollbar-thumb:hover {
+    background: #b3b3b3;
+    box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.2);
+  }
 
- /* Estilos track de scroll */
-.containersearch::-webkit-scrollbar-track {
-  background: #e1e1e1;
-  border-radius: 4px;
-}
+  /* Estilos track de scroll */
+  .containersearch::-webkit-scrollbar-track {
+    background: #e1e1e1;
+    border-radius: 4px;
+  }
 
-.containersearch::-webkit-scrollbar-track:hover, 
-.containersearch::-webkit-scrollbar-track:active {
-  background: #d4d4d4;
-}
+  .containersearch::-webkit-scrollbar-track:hover,
+  .containersearch::-webkit-scrollbar-track:active {
+    background: #d4d4d4;
+  }
+</style>
+
+<style>
+  /* PANEL PRINCIPAL */
+  .live-search-panel {
+    display: none;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #dedede;
+    border-radius: 7px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .13);
+    overflow: hidden;
+    margin-top: 5px;
+    position: relative;
+    z-index: 1000;
+  }
+
+  /* PESTAÑAS */
+  .live-search-tabs {
+    background: #f7f7f7;
+    border-bottom: 1px solid #ddd;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 5px 0px 0px 0px;
+  }
+
+  .live-search-tabs::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .live-search-tabs::-webkit-scrollbar-thumb {
+    background: #bbb;
+    border-radius: 5px;
+  }
+
+  .live-search-tabs .nav-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: 100%;
+    border: 0;
+  }
+
+  .live-search-tabs .nav-item {
+    flex: 0 0 auto;
+    margin: 5px;
+  }
+
+  .live-search-tabs .nav-link {
+    white-space: nowrap;
+    color: #555;
+    border: 0;
+    border-radius: 0;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+  }
+
+  .live-search-tabs .nav-link i {
+    margin-right: 5px;
+  }
+
+  .live-search-tabs .nav-link.active {
+    color: #c62828;
+    background: #fff;
+    border: 1px solid #c62828;
+    border-radius: 5px 5px 5px 5px;
+  }
+
+  .live-search-tabs .nav-link span {
+    display: inline-block;
+    background: #eee;
+    color: #555;
+    border-radius: 12px;
+    padding: 2px 6px;
+    margin-left: 4px;
+    font-size: 10px;
+  }
+
+  /* CONTENIDO */
+  .live-search-content {
+    height: 320px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .live-search-content .tab-pane {
+    height: 320px;
+    overflow-y: auto;
+    padding: 8px 14px;
+  }
+
+  .live-search-content .tab-pane::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .live-search-content .tab-pane::-webkit-scrollbar-thumb {
+    background: #bbb;
+    border-radius: 5px;
+  }
+
+  /* RESULTADOS */
+  .result-item {
+    display: flex;
+    align-items: center;
+    min-height: 82px;
+    padding: 9px 12px;
+    border-bottom: 1px solid #e1e1e1;
+    cursor: pointer;
+    transition: background .2s;
+  }
+
+  .result-item:hover {
+    background: #f9e7e9;
+    border-radius: 7px;
+  }
+
+  .result-image {
+    width: 110px;
+    height: 65px;
+    flex: 0 0 110px;
+    background: #f2f2f2;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-right: 12px;
+  }
+
+  .result-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .result-description {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .result-description h6 {
+    color: #222;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .result-description p {
+    color: #666;
+    font-size: 12px;
+    margin: 0;
+  }
+
+  .result-arrow {
+    color: #c62828;
+    font-size: 18px;
+    margin-left: 12px;
+  }
+
+  /* MENSAJES */
+  .result-message {
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+    padding: 35px 10px;
+  }
+
+  /* PIE */
+  .live-search-footer {
+    height: 35px;
+    background: #f7f7f7;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 15px;
+    color: #888;
+    font-size: 11px;
+  }
+
+  /* MÓVILES */
+  @media (max-width: 576px) {
+
+    .live-search-content,
+    .live-search-content .tab-pane {
+      height: 350px;
+    }
+
+    .live-search-tabs .nav-link {
+      padding: 11px 13px;
+      font-size: 12px;
+    }
+
+    .result-image {
+      width: 75px;
+      height: 60px;
+      flex-basis: 75px;
+      margin-right: 9px;
+    }
+
+    .result-item {
+      padding: 9px 5px;
+    }
+
+    .result-description h6 {
+      font-size: 12px;
+    }
+
+    .result-description p {
+      font-size: 11px;
+    }
+
+    .live-search-footer span:last-child {
+      display: none;
+    }
+  }
+
+  /* =====================================
+   MAS VENDIDOS - DISEÑO TIPO CATALOGO
+===================================== */
+
+  #resProductosTop {
+    background: #fff;
+  }
+
+  #resProductosTop .top-products-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+
+  #resProductosTop .top-products-header h6 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #222;
+    margin: 0;
+  }
+
+  #resProductosTop .top-products-header a {
+    color: #c62828;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  #resProductosTop .top-products-grid {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 15px 12px;
+  }
+
+  #resProductosTop .top-product-card {
+    min-width: 0;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+
+  #resProductosTop .top-product-image {
+    width: 80%;
+    aspect-ratio: 1 / 1;
+    background: #f1f1f1;
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  #resProductosTop .top-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .25s ease;
+  }
+
+  #resProductosTop .top-product-card:hover .top-product-image img {
+    transform: scale(1.05);
+  }
+
+  #resProductosTop .top-product-badge {
+    display: inline-block;
+    background: #d7f5e2;
+    color: #008b42;
+    border-radius: 15px;
+    padding: 3px 9px;
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  #resProductosTop .top-product-name {
+    font-size: 10px;
+    color: #222;
+    line-height: 1.4;
+    margin: 0 0 3px;
+  }
+
+  #resProductosTop .top-product-price {
+    font-size: 12px;
+    color: #222;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  #resProductosTop .top-product-code {
+    font-size: 10px;
+    color: #888;
+    margin-top: 3px;
+  }
+
+  /* TABLETS */
+  @media (max-width: 768px) {
+    #resProductosTop .top-products-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+
+  /* MOVILES */
+  @media (max-width: 576px) {
+    #resProductosTop .top-products-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px 10px;
+    }
+
+    #resProductosTop .top-product-image {
+      border-radius: 12px;
+    }
+
+    #resProductosTop .top-products-header h6 {
+      font-size: 13px;
+    }
+  }
+
+  .BusquedaConfigurables {
+    color: #c62828 !important;
+    font-weight: bold;
+    border-radius: 5px 5px 5px 5px;
+    animation: destacarBusqueda 1.5s ease-in-out infinite;
+    transition: all 0.3s ease;
+  }
+
+  .BusquedaConfigurables.active {
+    color: #555 !important;
+    background-color: #fff;
+    border-color: #ddd;
+    animation: none;
+    transition: none;
+  }
+
+  @keyframes destacarBusqueda {
+
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(198, 40, 40, 0.15);
+    }
+
+    50% {
+      box-shadow: 0 0 8px 3px rgba(198, 40, 40, 0.35);
+    }
+  }
 </style>
 <!-- Remove "navbar-sticky" class to make navigation bar scrollable with the page.-->
 <header class="site-header navbar-sticky">
@@ -93,7 +455,13 @@ if (!class_exists("SolucionesTopController")) {
   <div class="topbar d-flex justify-content-between">
     <!-- Logo-->
     <div class="site-branding d-flex">
-      <a class="site-logo align-self-center" href="../Home/"><img src="../../public/images/img/logo/logo.png" alt="Fibremex"></a>
+      <a class="site-logo align-self-center" href="../Home/">
+        <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
+          <img src="../../public/images/img/logo/Logo_FMXstore.svg" alt="Fibremex">
+        <?php } else { ?>
+          <img src="../../public/images/img/logo/logo.png" alt="Fibremex">
+        <?php } ?>
+      </a>
     </div>
 
 
@@ -128,36 +496,14 @@ if (!class_exists("SolucionesTopController")) {
           </div>
           <form class="input-group"><span class="input-group-btn">
               <button type="submit"><i class="icon-search"></i></button></span>
-            <input class="form-control search" movil="0" id="search-0" type="search" placeholder="Buscar producto..." autocomplete="off" onpaste="Buscador(this)" onkeyup="Buscador(this)">
-            
-           
+            <input class="form-control search" movil="0" id="search-0" type="search" placeholder="Buscar producto..." autocomplete="off" onfocus="Buscador(this)" onpaste="Buscador(this)" onkeyup="Buscador(this)">
             <div class="row col-12 " id="SearchResult" style="position: absolute; z-index: 100; display:none;">
-            <div class="card mb-4 w-100" >
-            <div class="card-header">
-              <div class="row col-12 ">
-                  <div class="col-6">
-                    Productos
+              <div class="row">
+                <div class="col-12">
+                  <div id="panelResultados" class="live-search-panel" style="display:none;">
                   </div>
-                  <div class="col-6">
-                    Categorias
-                  </div>
+                </div>
               </div>
-            </div>
-            <div class="card-body col-12">
-            <div class="row col-12">
-                <div class="col-6  containersearch" style="max-height:450px; overflow-y:auto; padding-right: 0px; padding-left: 5px;">
-                    <nav class="list-group-flush lista-productos" id="lista-productos-fijos-0">
-
-                    </nav>
-                  </div>
-                  <div class="col-6  containersearch" style="max-height:450px; overflow-y:auto; padding-right: 0px; padding-left: 5px;">
-                    <nav class="list-group-flush lista-productos" id="lista-productos-0">
-
-                    </nav>
-                  </div>
-                  </div>
-            </div>
-            </div>
             </div>
           </form>
         </div>
@@ -165,23 +511,66 @@ if (!class_exists("SolucionesTopController")) {
     </div>
     <!-- Toolbar-->
     <div class="toolbar d-flex">
-     
-      <div class="toolbar-item  col-md-6">
-        <a href="javascript:void(0);">
-          <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Login/seguridad.php';  ?>
-          <div id="dataInterna" primero="<?php echo $_SESSION['AuthUser']; ?>" segundo="<?php echo $_SESSION['AuthPassword']; ?>">
-            <span class="text-label">
-              <strong class="hidden-on-mobile">TIPO DE CAMBIO</strong><br />1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXP
-            </span>
-            <span class="text-label">
-              <form id="radioForm" action="" method="POST">
-                <input type="radio" <?php if($_SESSION['CurrencySite']=='USD'){ echo "checked"; }?> name="CurrencySite" value="USD" onchange="submitForm()"> <i class="rounded-circle fi fi-us fis"></i> 
-                <input type="radio" <?php if($_SESSION['CurrencySite']=='MXP'){ echo "checked"; }?> name="CurrencySite" value="MXP" onchange="submitForm()"> <i class="rounded-circle fi fi-mx fis"></i>
-              </form>
-            </span>  
+
+      <div class="toolbar-item d-flex justify-content-center align-items-center">
+        <div>
+          <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
+            <span class="h6 dropdown-toggle"><img src="../../public/images/img_spl/iconos/USD.png" alt="" width="20"> USD</span>
+          <?php } else { ?>
+            <span class="h6 dropdown-toggle"><img src="../../public/images/img_spl/iconos/MXN.png" alt="" width="20"> MXN</span>
+          <?php } ?>
+        </div>
+        <div class="toolbar-dropdown cart-dropdown widget-cart">
+          <!-- Tipo de cambio -->
+          <div class="mb-3">
+            <small class="text-muted">Tipo de cambio</small>
+            <h6 class="mb-0">
+              1 USD = <?php echo $_SESSION['Ecommerce-WS-CurrencyRate']; ?> MXN
+            </h6>
           </div>
-        </a>
-      </div> <div class="toolbar-item visible-on-mobile mobile-menu-toggle"><a href="#">
+
+          <div class="dropdown-divider"></div>
+
+          <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Login/seguridad.php';  ?>
+          <!-- Moneda -->
+          <div class="mb-3" id="dataInterna" primero="<?php echo $_SESSION['AuthUser']; ?>" segundo="<?php echo $_SESSION['AuthPassword']; ?>">
+            <small class="text-muted d-block mb-2">
+              Moneda de visualización
+            </small>
+
+            <form id="radioForm" action="" method="POST">
+              <div class="bg-light rounded p-2 mb-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="CurrencySite" id="monedaMXN" value="MXP" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? '' : 'checked'; ?>>
+                  <label class="form-check-label" for="monedaMXN" style="cursor: pointer;">
+                    <span>
+                      <img src="../../public/images/img_spl/iconos/MXN.png" alt="" width="20"> MXN
+                    </span>
+                    <small class="text-muted d-block">
+                      Peso mexicano
+                    </small>
+                  </label>
+                </div>
+              </div>
+
+              <div class="p-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="CurrencySite" id="monedaUSD" value="USD" onchange="submitForm()" <?php echo ($_SESSION['CurrencySite'] == 'USD') ? 'checked' : ''; ?>>
+                  <label class="form-check-label" for="monedaUSD" style="cursor: pointer;">
+                    <span>
+                      <img src="../../public/images/img_spl/iconos/USD.png" alt="" width="20"> USD
+                    </span>
+                    <small class="text-muted d-block">
+                      Dólar estadounidense
+                    </small>
+                  </label>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar-item visible-on-mobile mobile-menu-toggle"><a href="#">
           <div><i class="icon-menu"></i><span class="text-label">Menu</span></div>
         </a></div>
 
@@ -259,20 +648,6 @@ if (!class_exists("SolucionesTopController")) {
 
     <!-- Mobile Menu-->
     <div class="mobile-menu">
-      <!-- Search Box-->
-      <!-- <div class="mobile-search">
-        <form class="input-group" method="get"><span class="input-group-btn">
-            <button type="submit"><i class="icon-search"></i></button></span>
-          <input class="form-control search" movil="1" name="search" id="search-1" type="search" placeholder="Buscar producto..." autocomplete="off" onkeyup="BuscarProductos(this)">
-          <div class="row" style="position: absolute; z-index: 100">
-            <div class="col-md-12 margin-bottom-2x">
-              <nav class="list-group lista-productos" id="lista-productos-1">
-
-              </nav>
-            </div>
-          </div>
-        </form>
-      </div> -->
       <!-- Toolbar-->
       <div class="toolbar">
         <div id="ListResumenProductosCarrito" class="toolbar-item ">
@@ -372,14 +747,17 @@ if (!class_exists("SolucionesTopController")) {
 
     <div class="site-branding col-12">
       <div class="mobile-search ">
-        <form class="input-group" method="get"><span class="input-group-btn">
-            <button type="submit"><i class="icon-search"></i></button></span>
-          <input class="form-control search" movil="1" name="search" id="search-1" type="search" placeholder="Buscar producto..." autocomplete="off" onkeyup="BuscarProductos(this)">
-          <div class="row" style="position: absolute; z-index: 100">
-            <div class="col-md-12 margin-bottom-2x">
-              <nav class="list-group lista-productos" id="lista-productos-1">
-
-              </nav>
+        <form class="input-group" method="get">
+          <span class="input-group-btn">
+            <button type="submit"><i class="icon-search"></i></button>
+          </span>
+          <input class="form-control search" movil="1" name="search" id="search-1" type="search" placeholder="Buscar producto..." autocomplete="off" onfocus="BuscarProductos(this)" onkeyup="BuscarProductos(this)">
+          <div class="row col" id="SearchResultMovil" style="position: absolute; z-index: 100; display:none;">
+            <div class="row">
+              <div class="col-12">
+                <div id="panelResultados" class="live-search-panel" style="display:none;">
+                </div>
+              </div>
             </div>
           </div>
         </form>
@@ -396,11 +774,11 @@ if (!class_exists("SolucionesTopController")) {
   }
   ?>
 
-<script>
-        function submitForm() {
-            document.getElementById('radioForm').submit();
-        }
-    </script>
+  <script>
+    function submitForm() {
+      document.getElementById('radioForm').submit();
+    }
+  </script>
 </header>
 <div id="customizer-backdrop" class="customizer-backdrop"></div>
 
@@ -416,23 +794,43 @@ function url_amigable($url_tmp)
   $find = array(' ', '&', '\r\n', '\n', '+');
   $url_utf8 = str_replace($find, '-', $url_utf8);
 
-  
-$url_utf8 = strtr(
+
+  $url_utf8 = strtr(
     $url_utf8,
     [
-        '_' => '-',
-        'à' => 'a', 'á' => 'a', 'â' => 'a',
-        'ã' => 'a', 'ä' => 'a', 'å' => 'a',
-        'æ' => 'ae', 'ç' => 'c',
-        'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
-        'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
-        'ð' => 'o', 'ñ' => 'n',
-        'ò' => 'o', 'ó' => 'o', 'ô' => 'o',
-        'õ' => 'o', 'ö' => 'o', 'ø' => 'o',
-        'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u',
-        'ý' => 'y', 'ÿ' => 'y'
+      '_' => '-',
+      'à' => 'a',
+      'á' => 'a',
+      'â' => 'a',
+      'ã' => 'a',
+      'ä' => 'a',
+      'å' => 'a',
+      'æ' => 'ae',
+      'ç' => 'c',
+      'è' => 'e',
+      'é' => 'e',
+      'ê' => 'e',
+      'ë' => 'e',
+      'ì' => 'i',
+      'í' => 'i',
+      'î' => 'i',
+      'ï' => 'i',
+      'ð' => 'o',
+      'ñ' => 'n',
+      'ò' => 'o',
+      'ó' => 'o',
+      'ô' => 'o',
+      'õ' => 'o',
+      'ö' => 'o',
+      'ø' => 'o',
+      'ù' => 'u',
+      'ú' => 'u',
+      'û' => 'u',
+      'ü' => 'u',
+      'ý' => 'y',
+      'ÿ' => 'y'
     ]
-);
+  );
 
 
   //Ya que usamos TRANSLIT en el comando iconv, tenemos que limpiar los simbolos que quedaron

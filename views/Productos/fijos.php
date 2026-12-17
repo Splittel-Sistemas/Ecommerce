@@ -25,7 +25,7 @@
   }
   ?>
   <!-- <title> Contacto </title> -->
-  <?php 
+  <?php
   @session_start();
   include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Partials/Head.php'; ?>
   <link href="../../public/fonts/Roboto/Roboto.css?family=Roboto+Mono&display=swap" rel="stylesheet">
@@ -60,56 +60,28 @@
     //print_r($ObjMenu);
     if (!empty($Obj->ProductoCodigo) && !empty($ObjMenu->records[0]->Key)) {
   ?>
-      <!-- Page Title-->
-      <div class="page-title">
-        <div class="container">
-          <div class="column">
-            <h1>Detalle del producto</h1>
-          </div>
-          <div class="column">
-            <ul class="breadcrumbs">
-              <li><a href="../Home/">Home</a>
-              </li>
-              <li class="separator">&nbsp;</li>
-              <li>
-                <a href="categorias.php?id_ct=<?php echo $ObjMenu->records[0]->FamiliaKey ?>"><?php echo $Obj->CategoriaFamiliaDescripcion; ?></a>
-              </li>
-              <li class="separator">&nbsp;</li>
-              <li>
-                <a href="categorias.php?id_sbct=<?php echo $ObjMenu->records[0]->Key ?>"><?php echo $ObjMenu->records[0]->Descripcion; ?></a>
-              </li>
-              <li></li>
-              <li>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
 
       <!-- Page Content-->
       <div class="container padding-bottom-3x">
+        <div class="column">
+          <ul class="breadcrumbs text-left mt-4">
+            <li><a href="../Home/">Home</a>
+            </li>
+            <li class="separator">&nbsp;</li>
+            <li>
+              <a href="categorias.php?id_ct=<?php echo $ObjMenu->records[0]->FamiliaKey ?>"><?php echo $Obj->CategoriaFamiliaDescripcion; ?></a>
+            </li>
+            <li class="separator">&nbsp;</li>
+            <li>
+              <a href="categorias.php?id_sbct=<?php echo $ObjMenu->records[0]->Key ?>"><?php echo $ObjMenu->records[0]->Descripcion; ?></a>
+            </li>
+            <li></li>
+            <li>
+            </li>
+          </ul>
+        </div>
         <?php include $_SERVER['DOCUMENT_ROOT'] . '/fibra-optica/views/Productos/Fijos/index.php' ?>
       </div>
-      <!-- Description CEO-->
-      <?php
-      if ($Obj->ProductoCeo != '') {
-      ?>
-        <div class="container padding-bottom-3x mb-2">
-          <div class="row">
-            <div class="col-lg-1 col-md-8 order-md-2">
-            </div>
-            <div class="col-lg-10 col-md-8 order-md-2">
-              <p class="text-muted text-justify">
-                <?php echo nl2br($Obj->ProductoCeo); ?>
-              </p>
-            </div>
-            <div class="col-lg-1 col-md-8 order-md-2">
-            </div>
-          </div>
-        </div>
-      <?php
-      }
-      ?>
       <!-- Product Details-->
       <?php
       if ($Obj->ProductoCategoriaKey != 'A8') {
