@@ -21,11 +21,11 @@ var ajaxViews = function (url, method, type, data, success) {
 
 let xhr = null;
 var _ajax_ = function (url, method, type, data, success) {
- 
-  if(xhr && xhr.readyState != 4) { 
+
+  if (xhr && xhr.readyState != 4) {
     xhr.abort();
-}
-xhr =  $.ajax({
+  }
+  xhr = $.ajax({
     url: url,
     method: method,
     data: data,
@@ -35,11 +35,11 @@ xhr =  $.ajax({
       xhr.setRequestHeader(
         "Authorization",
         "Basic " +
-          btoa(
-            Elem.getAttribute("primero") + ":" + Elem.getAttribute("segundo")
-          )
+        btoa(
+          Elem.getAttribute("primero") + ":" + Elem.getAttribute("segundo")
+        )
       );
-      $("#customizer-backdrop").addClass("active");
+      //$("#customizer-backdrop").addClass("active");
     },
     success: function (response) {
       if (response != null && success != null) {
@@ -68,9 +68,9 @@ var ajax_ = function (url, method, type, data, success) {
       xhr.setRequestHeader(
         "Authorization",
         "Basic " +
-          btoa(
-            Elem.getAttribute("primero") + ":" + Elem.getAttribute("segundo")
-          )
+        btoa(
+          Elem.getAttribute("primero") + ":" + Elem.getAttribute("segundo")
+        )
       );
       $("#customizer-backdrop").addClass("active");
     },
@@ -96,15 +96,15 @@ var ajax_no_async = function (url, method, type, data, success) {
     method: method,
     data: data,
     dataType: type,
-    async:false,
+    async: false,
     beforeSend: function (xhr) {
       Elem = document.getElementById("dataInterna");
       xhr.setRequestHeader(
         "Authorization",
         "Basic " +
-          btoa(
-            Elem.getAttribute("primero") + ":" + Elem.getAttribute("segundo")
-          )
+        btoa(
+          Elem.getAttribute("primero") + ":" + Elem.getAttribute("segundo")
+        )
       );
       $("#customizer-backdrop").addClass("active");
     },
@@ -316,8 +316,8 @@ var GlobalInitialDatatable = function (element) {
       var title = $(this).text();
       $(this).html(
         '<input type="text" class="form-control input-sm" placeholder="Buscar en ' +
-          title +
-          '" />'
+        title +
+        '" />'
       );
 
       $("input", this).on("keyup change", function () {
@@ -453,44 +453,39 @@ var getChecked = function (Elem) {
   return value;
 };
 
+let temporizador;
+
 var Buscador = function (Elem) {
-  if (!(Elem.value == "")) {
-    document.getElementById(
-      "SearchResult"
-    ).style.display='block';
-    ajaxViews(
-      "../../views/Partials/Search.php",
+  document.getElementById('search-1').value = '';
+  document.getElementById("SearchResult").style.display = 'block';
+  document.getElementById("SearchResult").innerHTML = '';
+  document.getElementById("SearchResultMovil").style.display = 'none';
+  document.getElementById("SearchResultMovil").innerHTML = '';
+
+  if (Elem.value == '') {
+    _ajax_(
+      "../../views/Partials/SearchMenu.php",
       "POST",
       "HTML",
       { Descripcion: Elem.value },
       function (response) {
-        document.getElementById(
-          "lista-productos-" + Elem.getAttribute("movil")
-        ).innerHTML = response;
-      }
-    );
-    ajaxViews(
-      "../../views/Partials/SearchProducts.php",
-      "POST",
-      "HTML",
-      { Descripcion: Elem.value },
-      function (response) {
-        document.getElementById(
-          "lista-productos-fijos-" + Elem.getAttribute("movil")
-        ).innerHTML = response;
-        
+        document.getElementById("SearchResult").innerHTML = response;
       }
     );
   } else {
-    document.getElementById(
-      "SearchResult"
-    ).style.display='none';
-    document.getElementById(
-      "lista-productos-" + Elem.getAttribute("movil")
-    ).innerHTML = "";
-    document.getElementById(
-      "lista-productos-fijos-" + Elem.getAttribute("movil")
-    ).innerHTML = "";
+    clearTimeout(temporizador);
+
+    temporizador = setTimeout(function () {
+      _ajax_(
+        "../../views/Partials/SearchMenu.php",
+        "POST",
+        "HTML",
+        { Descripcion: Elem.value },
+        function (response) {
+          document.getElementById("SearchResult").innerHTML = response;
+        }
+      );
+    }, 400);
   }
 };
 
@@ -573,41 +568,36 @@ $(window).keydown(function (event) {
 });
 
 var BuscarProductos = function (Elem) {
-  if (!(Elem.value == "")) {
-    ajaxViews(
-      "../../views/Partials/Search.php",
+  document.getElementById('search-0').value = '';
+  document.getElementById("SearchResult").style.display = 'none';
+  document.getElementById("SearchResult").innerHTML = '';
+  document.getElementById("SearchResultMovil").style.display = 'block';
+  document.getElementById("SearchResultMovil").innerHTML = '';
+
+  if (Elem.value.trim() == '') {
+    _ajax_(
+      "../../views/Partials/SearchMenu.php",
       "POST",
       "HTML",
       { Descripcion: Elem.value },
       function (response) {
-        document.getElementById(
-          "lista-productos-" + Elem.getAttribute("movil")
-        ).innerHTML = response;
+        document.getElementById("SearchResultMovil").innerHTML = response;
       }
     );
   } else {
-    document.getElementById(
-      "lista-productos-" + Elem.getAttribute("movil")
-    ).innerHTML = "";
-  }
-};
+    clearTimeout(temporizador);
 
-var LineaCreditoTipoCambio = function (Elem) {
-  if (Elem.checked) {
-    GlobalOpenModal_("modal-datos-generar-codigo-verificacion");
-    ajax_(
-      "../../models/Pedido/Pedido.Route.php",
-      "POST",
-      "HTML",
-      {
-        Action: "lineaCredito",
-        ActionPedido: true,
-        EncabezadoLineaCredito: Elem.checked,
-      },
-      function (response) {
-        console.log(response);
-      }
-    );
+    temporizador = setTimeout(function () {
+      _ajax_(
+        "../../views/Partials/SearchMenu.php",
+        "POST",
+        "HTML",
+        { Descripcion: Elem.value },
+        function (response) {
+          document.getElementById("SearchResultMovil").innerHTML = response;
+        }
+      );
+    }, 400);
   }
 };
 
@@ -662,8 +652,8 @@ var EmailCursos = function (Elem) {
       if (!response.error) {
         $(".cursos").val("");
         var checkboxes = document.querySelectorAll('input[type="checkbox"]');
-        checkboxes.forEach(function(checkbox) {
-            checkbox.checked = false;
+        checkboxes.forEach(function (checkbox) {
+          checkbox.checked = false;
         });
         templateAlert(
           response.typeError,
@@ -783,13 +773,101 @@ var modal = new tingle.modal({
   },
 });
 
-var facturacionBb2MXP = function (Elem) {
-  if (Elem.getAttribute("cliente") == "B2B") {
-    if (Elem.value == "MXP") {
-      document.getElementById("credito-cliente-b2b").style.display = "none";
-      document.getElementById("linea_credito").checked = false;
-    } else {
-      document.getElementById("credito-cliente-b2b").style.display = "block";
-    }
+document.addEventListener("click", function (e) {
+  const busqueda = document.getElementById("search-0");
+  const busquedamovil = document.getElementById("search-1");
+  const resultados = document.getElementById("panelResultados");
+
+  if (
+    !busqueda.contains(e.target) &&
+    !busquedamovil.contains(e.target) &&
+    !resultados.contains(e.target)
+  ) {
+    resultados.style.display = "none";
   }
+});
+
+var LineaCreditoTipoCambio = function () {
+  GlobalOpenModal_("modal-datos-generar-codigo-verificacion");
+  ajax_(
+    "../../models/Pedido/Pedido.Route.php",
+    "POST",
+    "HTML",
+    {
+      Action: "lineaCredito",
+      ActionPedido: true,
+      EncabezadoLineaCredito: true,
+    },
+    function (response) {
+      console.log(response);
+    }
+  );
 };
+
+function ValidarCP(input) {
+  let codigo_postal = input.value;
+  let colonia = document.getElementById('Colonia');
+  if (codigo_postal.length == 5) {
+    ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
+      {
+        'codigo_postal': codigo_postal,
+        'colonia' : colonia.dataset.colonia
+      },
+      function (response) {
+        if (response.length !== 0) {
+          document.getElementById('Estado').value = response.value;
+          document.getElementById('Municipio').innerHTML = response.municipios;
+          document.getElementById('Colonia').innerHTML = response.colonia;
+        } else {
+          document.getElementById('Estado').value = '';
+          document.getElementById('Municipio').innerHTML = '';
+          document.getElementById('Colonia').innerHTML = '';
+          templateAlert(
+            'warning',
+            "",
+            "No se encontro el código postal. Verifique la información o contacte a su ejecutivo.",
+            "topRight",
+            "check-circle"
+          );
+        }
+      });
+  } else {
+    document.getElementById('Estado').value = '';
+    document.getElementById('Municipio').innerHTML = '';
+    document.getElementById('Colonia').innerHTML = '';
+  }
+}
+
+function ValidarCPB2B(input) {
+  let codigo_postal = input.value;
+  let colonia = document.getElementById('Colonia');
+  if (codigo_postal.length == 5) {
+    ajax_("../../models/Tools/CodigoPostal.php", "POST", "JSON",
+      {
+        'codigo_postal': codigo_postal,
+        'colonia' : colonia.dataset.colonia
+      },
+      function (response) {
+        if (response.length !== 0) {
+          document.getElementById('Estado').value = response.value;
+          document.getElementById('Delegacion').innerHTML = response.municipios;
+          document.getElementById('Colonia').innerHTML = response.colonia;
+        } else {
+          document.getElementById('Estado').value = '';
+          document.getElementById('Delegacion').innerHTML = '';
+          document.getElementById('Colonia').innerHTML = '';
+          templateAlert(
+            'warning',
+            "",
+            "No se encontro el código postal. Verifique la información o contacte a su ejecutivo.",
+            "topRight",
+            "check-circle"
+          );
+        }
+      });
+  } else {
+    document.getElementById('Estado').value = '';
+    document.getElementById('Delegacion').innerHTML = '';
+    document.getElementById('Colonia').innerHTML = '';
+  }
+}

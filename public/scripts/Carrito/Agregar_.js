@@ -118,6 +118,7 @@ var LisResumenProductosCarrito_ = function(){
 	function(response){
 		document.getElementById('ListResumenProductosCarrito').innerHTML = response
 		document.getElementById('ListResumenProductosCarritoMovil').innerHTML = response
+		document.querySelector('#ListResumenProductosCarritoMovil #item-custom-toolbar').classList.add('item-custom-toolbar', 'text-custom-toolbar');
 		if ($('.tamano_carrito_resumen').height() > 400) {
 			$('.tamano_carrito_resumen').removeClass('scroll_1').addClass('scroll_1')
 		}

@@ -5,7 +5,7 @@
  *
  * @return {number} b - Bar
  */
-let transportationCode=1;
+let transportationCode = 1;
 $(document).ready(function () {
   const checkbox = $("#mostrador");
 
@@ -14,29 +14,38 @@ $(document).ready(function () {
     if (checkbox.checked) {
       //Checkbox has been checked
       $("#check").val("Recoger en mostrador: ");
-      transportationCode=2;
+      transportationCode = 2;
     } else {
       //Checkbox has been unchecked
       $("#check").val("");
-      transportationCode=1;
+      transportationCode = 1;
     }
   });
 });
 var datosViewResumenCheckoutPedido = function () {
   let lineaCredito = false;
   let metodoPago = "";
-  let monedaPago = getChecked(".monedaPago");
   let requiereFactura = document.getElementById("RequiereFactura");
   let checkDatosEnvio = getChecked(".datosEnvio");
   let checkDatosFacturacion = getChecked(".datosFacturacion");
   let check = document.getElementById("check");
 
   let Paqueteria = document.getElementById("paqueteria");
-  let pagoBanco = document.getElementById("pagoBanco");
+  let pagoBanco = document.getElementById("inputRadioMetodoTransferencia");
   let ClienteTipo = $("#tipodecliente").val();
 
-  if (document.getElementById("lineaCredito")) {
-    lineaCredito = document.getElementById("lineaCredito").checked;
+  if (document.getElementById("inputRadioMetodoPagoFicrece")) {
+    lineaCredito = document.getElementById("inputRadioMetodoPagoFicrece").checked;
+  }
+
+  let monedaPago;
+
+  if (lineaCredito) {
+    monedaPago = 'USD';
+  } else if (pagoBanco.checked && !lineaCredito) {
+    monedaPago = 'MXN';
+  } else {
+    monedaPago = $("input[name='CurrencySite']:checked").val() == 'USD' ? 'USD' : 'MXN';
   }
 
   ajax_(
@@ -50,7 +59,6 @@ var datosViewResumenCheckoutPedido = function () {
       Banco: pagoBanco.checked,
     },
     function (response) {
-      
       document.getElementById("PartialCheckout-4").innerHTML = response;
       if (lineaCredito) {
         metodoPago = '<span class="text-muted">Pago a crédito </span>';
@@ -91,7 +99,7 @@ var datosViewResumenCheckoutPedido = function () {
         document.getElementById("resumen-datosEnvio-correo").innerHTML =
           document.getElementById("datosEnvio-correo-" + checkDatosEnvio).value;
 
-           document.getElementById("SAP_CardName_Resumen").innerHTML =
+        document.getElementById("SAP_CardName_Resumen").innerHTML =
           document.getElementById("SAP_CardName").value;
       }
       document.getElementById("resumen-paqueteria").innerHTML =
@@ -115,7 +123,7 @@ var datosViewResumenCheckoutPedido = function () {
       // popover()
     }
   );
-  
+
 };
 
 // var popover = function(){
@@ -136,7 +144,7 @@ var datosViewResumenCheckoutPedido = function () {
  *
  * @return {number} b - Bar
  */
-var addViewCheckout = function (Elem) {
+var addViewCheckout = async function (Elem) {
   let number = Elem.getAttribute("number");
   if (!(number == 1)) {
     if ($(".datosEnvio").length == 0) {
@@ -226,8 +234,7 @@ var addViewCheckout = function (Elem) {
   document.getElementById("PartialCheckout-" + number).style.display = "block";
   if (number == 3) {
     datosViewResumenCheckoutPedido();
-    validateCreditAvailable();
-    
+    //validateCreditAvailable();
   }
 
   if (number == 4) {
@@ -252,82 +259,24 @@ var showCFDIUser = function (Elem) {
     // document.getElementById('alert-datos-facturacion-b2c-requiere-factura').style.display = "none"
   }
 };
-/**
- * mostrar CFDIUser escenario B2C
- *
- * @param {Object} opt - Foo
- *
- * @return {number} b - Bar
- */
-var facturacionBb2MXP = function (Elem) {
-  // metodo pago por linea de credito solo si es cliente B2B
-  if (Elem.getAttribute("cliente") == "B2B") {
-    if (Elem.value == "MXP") {
-      if (document.getElementById("credito-cliente-b2b"))
-        document.getElementById("credito-cliente-b2b").style.display = "none";
-      /*    validateCreditAvailable(Elem); */
-      /*   document.getElementById("credito-cliente-b2b").style.display = "block"; */
-      if (document.getElementById("lineaCredito"))
-        document.getElementById("lineaCredito").checked = false;
-    } else {
-      validateCreditAvailable(Elem);
-      if (document.getElementById("credito-cliente-b2b"))
-        document.getElementById("credito-cliente-b2b").style.display = "block";
-    }
-  }
-  // metodo pago por banco
-  if (Elem.value == "MXP") {
-    document.getElementById("metodo-pago-banco").style.display = "block";
+
+function CambioPagoCreditoContado() {
+  if (document.getElementById('inputRadioMetodoPagoFicrece').checked) {
+    document.getElementById('cardFibrecrece').style.display = 'block';
+    document.getElementById('cardContado').style.display = 'none';
   } else {
-    document.getElementById("metodo-pago-banco").style.display = "none";
-    document.getElementById("pagoBanco").checked = false;
+    document.getElementById('cardFibrecrece').style.display = 'none';
+    document.getElementById('cardContado').style.display = 'block';
   }
-};
-/**
- * mostrar valida el credito disponible
- *
- * @param {Object} opt - Foo
- *
- * @return {number} b - Bar
- */
-var validateCreditAvailable = function () {
-  let monedaPago = getChecked(".monedaPago");
+  CambioMetodoTarjetaTransferencia();
+}
 
-  /* ajax_(
-    "../../views/Checkout/Credito.php",
-    "POST",
-    "HTML",
-    {
-      monedaPago: monedaPago,
-    },
-    
-    function (response) {
-      document.getElementById('monedaPagoMXN').disabled = false;
-      document.getElementById("CreditValid").innerHTML = response;
-    }
-  ); */
-  $.ajax({
-    type: "POST",
-    url: "../../views/Checkout/Credito.php",
-    data: {
-      monedaPago: monedaPago,
-    },
-    dataType: "HTML",
-    sync: false,
-    beforeSend: function () {
-      //imagen de carga
-      $("#exampleModalScrollable").modal("show");
-    },
-    error: function () {
-      alert("error petición ajax");
-    },
-    success: function (response) {
-      $("#exampleModalScrollable").modal("hide");
-
-      //if (ClienteTipo == "B2B") {
-      document.getElementById("monedaPagoMXN").disabled = false;
-      document.getElementById("CreditValid").innerHTML = response;
-      //}
-    },
-  });
-};
+function CambioMetodoTarjetaTransferencia() {
+  if (document.getElementById('inputRadioMetodoTarjeta').checked) {
+    document.getElementById('cardMetodoTarjeta').style.display = 'block';
+    document.getElementById('cardMetodoTransferencia').style.display = 'none';
+  } else {
+    document.getElementById('cardMetodoTarjeta').style.display = 'none';
+    document.getElementById('cardMetodoTransferencia').style.display = 'block';
+  }
+}
