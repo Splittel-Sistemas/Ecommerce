@@ -542,7 +542,7 @@ $ultimosProductosVendidos = $mysqli->query("SELECT
         ON (msn.codigo = cp.codigo_configurable || msn.codigo = cd.code_configurable)
     WHERE
         ce.estatus = 'C'
-        AND ce.fecha >= CURDATE() - INTERVAL 30 DAY
+        AND ce.fecha >= CURDATE() - INTERVAL 7 DAY
         AND ce.fecha < CURDATE() + INTERVAL 1 DAY
     GROUP BY
         codigo,
