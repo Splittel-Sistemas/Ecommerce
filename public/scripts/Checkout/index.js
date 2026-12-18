@@ -43,9 +43,9 @@ var datosViewResumenCheckoutPedido = function () {
   if (lineaCredito) {
     monedaPago = 'USD';
   } else if (pagoBanco.checked && !lineaCredito) {
-    monedaPago = 'MXN';
+    monedaPago = 'MXP';
   } else {
-    monedaPago = $("input[name='CurrencySite']:checked").val() == 'USD' ? 'USD' : 'MXN';
+    monedaPago = $("input[name='CurrencySite']:checked").val() == 'USD' ? 'USD' : 'MXP';
   }
 
   ajax_(
