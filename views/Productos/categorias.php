@@ -204,7 +204,7 @@
 
                     $imgUrl = file_exists(("../../public/images/img_spl/subsubcategorias/" . $SubcategoriaN1->FolderName . ".jpg"))
                       ? "../../public/images/img_spl/subsubcategorias/" . $SubcategoriaN1->FolderName . ".jpg"
-                      : "../../public/images/img_spl/notfound1.png";
+                      : "../../public/images/img_spl/notfound.png";
                 ?>
                     <div class="col-md-4 col-sm-6 col-12">
                       <div class="product-card mb-30">
