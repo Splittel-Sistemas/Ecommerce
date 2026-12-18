@@ -5,7 +5,7 @@ OpenPay.setSandboxMode(OpenPayConfig.setSandboxMode);
 var Success = function (response) {
   let tokenId = response.data.id;
   let deviceSessionId = OpenPay.deviceData.setup();
-  let monedaPago = $("input[name='CurrencySite']:checked").val() == 'USD' ? 'USD' : 'MXN';
+  let monedaPago = $("input[name='CurrencySite']:checked").val() == 'USD' ? 'USD' : 'MXP';
   let metodoPago = "tarjeta";
   let paqueteria = document.getElementById("paqueteria");
   let check = document.getElementById('check')
