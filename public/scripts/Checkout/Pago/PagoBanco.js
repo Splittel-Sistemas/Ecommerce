@@ -1,5 +1,5 @@
 var PagarPedidoBanco = function (Elem) {
-	let monedaPago = 'MXN';
+	let monedaPago = 'MXP';
 	let pagoBanco = document.getElementById('pagoBanco')
 	let paqueteria = document.getElementById('paqueteria')
 	let check = document.getElementById('check')
