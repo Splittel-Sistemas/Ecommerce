@@ -113,7 +113,7 @@
   //print_r($ObjMenu);
   ?>
   <!-- Page Content-->
-  <div class="container padding-bottom-3x">
+  <div class="container pb-3">
     <div class="container">
       <div class="column">
         <ul class="breadcrumbs text-left mt-4">
