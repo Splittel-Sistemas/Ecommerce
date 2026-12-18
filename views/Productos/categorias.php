@@ -109,7 +109,7 @@
       <div class="col-lg-12 order-lg-2">
       </div>
     </div>
-    <div class="row">
+    <div class="row mt-3">
       <!-- Products-->
       <div class="col-lg-9 order-lg-2">
         <?php if (isset($_GET['id_ct'])) { ?>
