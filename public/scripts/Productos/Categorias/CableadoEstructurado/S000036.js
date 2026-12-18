@@ -272,7 +272,28 @@ var Categoria6AUTP32AWG = function () {
   StyleDisplayNoneOrBlock(LongitudInput, 'none')
   // StyleDisplayNoneOrBlock_2(Color, "none", [1, 2, 3])
   StyleDisplayNoneOrBlock_2(Color, "none", [1, 2])
-  Longitud[3].style.display = 'none'
+  //Longitud[3].style.display = 'none'
+  let seleccion = Longitud.value;
+  if (Color.value == 'BL') {
+    Longitud.innerHTML = `
+      <option value="0010" ${seleccion == '0010' ? 'selected' : ''}>1m</option>
+      <option value="0020" ${seleccion == '0020' ? 'selected' : ''}>2m</option>
+      <option value="0030" ${seleccion == '0030' ? 'selected' : ''}>3m</option>
+    `;
+  } else if (Color.value == 'GR') {
+    Longitud.innerHTML = `
+      <option value="0010" ${seleccion == '0010' ? 'selected' : ''}>1m</option>
+      <option value="0020" ${seleccion == '0020' ? 'selected' : ''}>2m</option>
+      <option value="0030" ${seleccion == '0030' ? 'selected' : ''}>3m</option>
+    `;
+  } else {
+    Longitud.innerHTML = `
+      <option value="0010" ${seleccion == '0010' ? 'selected' : ''}>1m</option>
+      <option value="0020" ${seleccion == '0020' ? 'selected' : ''}>2m</option>
+      <option value="0030" ${seleccion == '0030' ? 'selected' : ''}>3m</option>
+      <option value="0050" ${seleccion == '0050' ? 'selected' : ''}>5m</option>
+    `;
+  }
 
   Longitud_1IdText.innerHTML = "Longitud"
 
