@@ -105,6 +105,51 @@ if (count($arrayProductosRelacionados) > 0) {
       font-weight: bold;
       line-height: 1.3;
     }
+    /* Solo tarjetas de productos */
+.product-card:has(.product-button-group) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.product-card:has(.product-button-group) .product-card-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.product-card:has(.product-button-group) .product-category {
+    flex: 0 0 25px;
+    line-height: 20px;
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.product-card:has(.product-button-group) .product-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    flex: 0 0 100px;
+    height: 100px !important;
+    min-height: 100px;
+    line-height: 1.25;
+    font-size: 15px;
+    text-align: center;
+    overflow-wrap: break-word;
+    margin: 0 !important;
+    padding: 5px 3px;
+}
+
+.product-card:has(.product-button-group) .product-button-group {
+    flex-shrink: 0;
+    min-height: 55px;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
   </style>
 
   <div class="row">
@@ -118,9 +163,7 @@ if (count($arrayProductosRelacionados) > 0) {
 
         $descripcion = trim(strip_tags($productoRelacionado['descripcion']));
 
-        if (mb_strlen($descripcion, 'UTF-8') > 30) {
-          $descripcion = mb_substr($descripcion, 0, 40, 'UTF-8') . '...';
-        }
+       
         $codigo = $productoRelacionado['codigo'];
 
         $precioCalculado = $productoRelacionado['precio'] - ($productoRelacionado['precio'] * ($productoRelacionado['descuento'] / 100));
@@ -150,7 +193,7 @@ if (count($arrayProductosRelacionados) > 0) {
           </a>
           <div class="product-card-body">
             <div class="product-category"><a href="<?php echo $url; ?>"><?php echo $codigo; ?></a></div>
-            <h3 class="product-title mb-1" style="height:60px;"><a href="<?php echo $url ?>"><?php echo $descripcion; ?></a></h3>
+            <h3 class="product-title mb-1" ><a href="<?php echo $url ?>"><?php echo $descripcion; ?></a></h3>
             <?php if (isset($_SESSION['Ecommerce-ClienteKey'])) { ?>
               <?php if ($_SESSION['CurrencySite'] == 'USD') { ?>
                 <?php if ($productoRelacionado['descuento'] > 0 && $precioUSD > 0) { ?>
