@@ -31,4 +31,4 @@ function BuscarMicroducto() {
     agregarFichaTecnicaConfigurable(DirectorioImgProducto);
 }
 
-BuscarMicroducto('tipo');
+BuscarMicroducto();
