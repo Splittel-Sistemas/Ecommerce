@@ -29,148 +29,178 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
     <?php include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/views/Partials/Header.php'; ?>
 
     <!-- Main Slider  ESCRITORIO-->
-    <section class="hero-slider d-none d-xs-none  d-sm-block d-md-block d-lg-block d-md-block" style="min-height:auto; background-image: url(../../public/images/img/hero-slider/main-bg1.webp);">
-      <div style="min-height:auto;display:flex; align-items:center;" class="owl-carousel large-controls dots-inside" data-owl-carousel="{ &quot;nav&quot;: true, &quot;dots&quot;: true, &quot;loop&quot;: true, &quot;autoplay&quot;: true, &quot;autoplayTimeout&quot;: 7000 }">
-        <!--
-        <div class="item">
-          <div class="container padding-top-2x">
-            <div class="row">
-              <div style="display: flex; justify-content: flex-end"  class="col-lg-6 col-md-6 col-12 col-sm-6 col-xs-12 padding-bottom-2x text-md-right text-right justify-content-end">
-                <div style="display: flex; justify-content: flex-end" class="from-bottom text-md-right text-right justify-content-end">
-                  <a style="display: flex; justify-content: flex-end" class="justify-content-end float-right" href="<?php //echo $linkIzquierda; 
-                                                                                                                    ?>" target="<?php //echo $Slide->TargetLink1 
-                                                                                                                                ?>">
-                    <img style="display: flex; justify-content: flex-end" class="d-block mx-auto d-flex justify-content-end" src="<?php //echo $ImgIzquierda; 
-                                                                                                                                  ?>"  alt="<?php //echo $Slide->Descripcion; 
-                                                                                                                                            ?>">
-                    
-                  </a>
-                </div>
-              </div>
-              <div style="display: flex; justify-content: flex-start" class="col-lg-6 col-md-6 col-12 col-sm-6 col-xs-12 padding-bottom-2x text-md-left text-left justify-content-start">
-              <div style="display: flex; justify-content: flex-start" class="from-bottom text-md-left text-left justify-content-start">
-                <a style="display: flex; justify-content: flex-start" class="justify-content-start float-left" href="<?php //echo $linkDerecha; 
-                                                                                                                      ?>" target="<?php //echo $Slide->TargetLink2 
-                                                                                                                                  ?>">
-                  <img style="display: flex; justify-content: flex-start" class="d-block mx-auto float-left justify-content-start" src="<?php //echo $ImgDerecha; 
-                                                                                                                                        ?>"  alt="<?php //echo $Slide->Descripcion; 
-                                                                                                                                                  ?>">
-                </a>
-              </div>
+    <style>
+      .carousel-item {
+        position: relative;
+        display: none;
+        float: left;
+        width: 100%;
+        margin-right: -100%;
+        backface-visibility: hidden;
+      }
+
+      .carousel-item.active {
+        display: block;
+      }
+    </style>
+    <section class="container">
+      <div class="row align-items-stretch mt-3">
+        <?php
+        if (!class_exists('SlideController')) {
+          include $_SERVER['DOCUMENT_ROOT'] . '/fibra-optica/models/Home/Slide.Controller.php';
+        }
+        $SlideController = new SlideController();
+        $ResultSlide = $SlideController->get();
+        $arrayImagesSlider = [];
+        $arrayVideoSlider = [];
+        foreach ($ResultSlide->records as $key => $Slide) {
+          if (is_null($Slide->PathImg1) || $Slide->PathImg1 == '') {
+            $arrayVideoSlider = [
+              'url' => ($Slide->UrlImg2 == '' ? '#' : $Slide->UrlImg2),
+              'video' => '../../public/images/img_spl/slide/img2/' . $Slide->PathImg2
+            ];
+          } else {
+            $arrayImagesSlider[] = [
+              'url' => ($Slide->UrlImg1 == '' ? '#' : $Slide->UrlImg1),
+              'img' => '../../public/images/img_spl/slide/img1/' . $Slide->PathImg1
+            ];
+          }
+        }
+        ?>
+
+        <div class="col-lg-6 col-md-12 col-sm-12 p-1">
+          <a href="<?php echo $arrayVideoSlider['url']; ?>">
+            <video class="w-100" style="height:365px !important; object-fit:cover; display:block;" src="<?php echo $arrayVideoSlider['video']; ?>" autoplay loop></video>
+          </a>
+        </div>
+
+        <!-- CARRUSEL DERECHO -->
+        <div class="col-lg-6 col-md-12 p-1">
+
+          <div class="d-flex align-items-center h-100">
+            <button type="button" class="btn btn-link text-danger p-0 m-0" onclick="moverCarrusel(-1)" style="font-size:16px; text-decoration:none; padding: 2px !important;">
+              &#10094;
+            </button>
+
+            <div id="contenedorCarrusel" class="w-100 overflow-hidden" style="height:365px; touch-action:pan-y; cursor:grab;"">
+              <div id="trackCarrusel" class="d-flex h-100" style="transition:transform .5s ease;">
+                <?php foreach ($arrayImagesSlider as $imagenslider) { ?>
+                  <div class="h-100 pl-1 pr-1" style="flex:0 0 50%;">
+                    <a href="<?php echo $imagenslider['url']; ?>">
+                      <div class="h-100" style="flex:0 0 50%;">
+                        <img src="<?php echo $imagenslider['img']; ?>" class="w-100 h-100" style="object-fit:cover;" alt="Imagen Slider">
+                      </div>
+                    </a>
+                  </div>
+                <?php } ?>
               </div>
             </div>
+
+            <button type="button" class="btn btn-link text-danger p-0 m-0" onclick="moverCarrusel(1)" style="font-size:16px; text-decoration:none; padding: 2px !important;">
+              &#10095;
+            </button>
           </div>
         </div>
-          -->
+        <script>
+          const track = document.getElementById('trackCarrusel');
+          const contenedor = document.getElementById('contenedorCarrusel');
 
-        <?php
-        if (!class_exists('SlideController')) {
-          include $_SERVER['DOCUMENT_ROOT'] . '/fibra-optica/models/Home/Slide.Controller.php';
-        }
-        $SlideController = new SlideController();
-        $ResultSlide = $SlideController->get();
-        foreach ($ResultSlide->records as $key => $Slide) {
-          $linkIzquierda = $Slide->UrlImg1 == '' ? '#' : $Slide->UrlImg1;
-          // $linkDerecha = $Slide->UrlImg2 == '' ? '#' : $Slide->UrlImg2;
-          $ImgIzquierda = '../../public/images/img_spl/slide/img1/' . $Slide->PathImg1;
-          // $ImgDerecha = '../../public/images/img_spl/slide/img2/'.$Slide->PathImg2;
-        ?>
-          <div class="item">
-            <div class="container" style="width:100%; max-width:100%;padding-right: 0px; padding-left: 0px;margin-right: 0px; margin-left: 0px;">
+          let posicionCarrusel = 2;
+          let totalImagenes = 0;
+          let animando = false;
+          let inicioX = 0;
+          let arrastrando = false;
 
-              <?php if ($Slide->PathImg1 == 'anuncio_401.png') {
-              ?>
-                <div class="contenedor" style="position:absolute;  display: flex; justify-content: flex-start;  box-sizing: border-box;
-                                            margin: 0;  padding: 0;color: #FFFFFF;  text-align: center; top: 35%; left:25%">
-                  <div class="contenido">
-                    <span style="font-size:24px; font-family: 'Lato', sans-serif; font-weight: 400;">Una nueva alianza que potenciará tu red</span><br /><br />
-                    <div class="contador">
-                      <div class="responsivo1" style="display: inline-block;">
-                        <div class="cartel" style="width: 90px; height: 90px; background-color:#000000;
-                                                      padding: 10px 0px 5px 0px;  text-align: center;  display: inline-block;  margin: 5px;  border: 3px solid #FFFFFF;border-radius: 10px;">
-                          <div id="dias" style=" font-size: 50px;  font-family: 'Lato', sans-serif; font-weight: 400;  animation: fade 3s;  line-height: 30px;  margin-top: 8px; color: #FFFFFF;"></div>
-                          <div class="h3" style="margin-top:7px;">
-                            <h3 style="color: #FFFFFF; font-size:14px">Días</h3>
-                          </div>
-                        </div>
-                        <div class="cartel" style="width: 90px; height: 90px; background-color:#000000;
-                                                      padding: 10px 0px 5px 0px;  text-align: center;  display: inline-block;  margin: 5px;  border: 3px solid #FFFFFF;border-radius: 10px;">
-                          <div id="horas" style=" font-size: 50px;  font-family: 'Lato', sans-serif; font-weight: 400; animation: fade 3s;  line-height: 30px;  margin-top: 8px; color: #FFFFFF;"></div>
-                          <div class="h3" style="margin-top:7px;">
-                            <h3 style="color: #FFFFFF; font-size:14px">Horas</h3>
-                          </div>
-                        </div>
-                        <div class="cartel" style="width: 90px; height: 90px; background-color:#000000;
-                                                      padding: 10px 0px 5px 0px;  text-align: center;  display: inline-block;  margin: 5px;  border: 3px solid #FFFFFF;border-radius: 10px;">
-                          <div id="minutos" style=" font-size: 50px;  font-family: 'Lato', sans-serif; font-weight: 400;  animation: fade 3s;  line-height: 30px;  margin-top: 8px; color: #FFFFFF;"></div>
-                          <div class="h3" style="margin-top:7px;">
-                            <h3 style="color: #FFFFFF; font-size:14px">Minutos</h3>
-                          </div>
-                        </div>
-                        <div class="cartel" style="width: 90px; height: 90px; background-color:#000000;
-                                                      padding: 10px 0px 5px 0px;  text-align: center;  display: inline-block;  margin: 5px;  border: 3px solid #FFFFFF;border-radius: 10px;">
-                          <div id="segundos" style=" font-size: 50px;  font-family: 'Lato', sans-serif; font-weight: 400;  animation: fade 3s;  line-height: 30px;  margin-top: 8px; color: #FFFFFF;">
+          function inicializarCarrusel() {
+            const imagenes = Array.from(track.children);
+            totalImagenes = imagenes.length;
+            if (totalImagenes < 2) return;
+            const clonesInicio = imagenes.slice(-2).map(img => img.cloneNode(true));
+            const clonesFinal = imagenes.slice(0, 2).map(img => img.cloneNode(true));
 
-                          </div>
-                          <div class="h3" style="margin-top:7px;">
-                            <h3 style="color: #FFFFFF; font-size:14px">Segundos</h3>
-                          </div>
-                        </div>
+            clonesInicio.reverse().forEach(img => {
+              track.prepend(img);
+            });
 
-                      </div>
 
-                    </div>
-                    <br /><br />
-                    <span style="font-size:24px; font-family: 'Lato', sans-serif; font-weight: 400;">31 • 03 • 25</span>
-                  </div>
+            clonesFinal.forEach(img => {
+              track.append(img);
+            });
 
-                </div>
-              <?php } ?>
-              <a style="width:100%; display: flex; justify-content: flex-end" class="justify-content-end float-right" href="<?php echo $linkIzquierda; ?>" target="<?php echo $Slide->TargetLink1 ?>">
-                <img style="min-height: 250px; width:100%; display: flex; justify-content: flex-end" class="d-block my-auto mx-auto d-flex justify-content-end" src="<?php echo $ImgIzquierda; ?>" alt="<?php echo $Slide->Descripcion; ?>">
-              </a>
-            </div>
-          </div>
-        <?php } ?>
+
+            posicionCarrusel = 2;
+            track.style.transition = 'none';
+            actualizarPosicion();
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                track.style.transition = 'transform .5s ease';
+              });
+            });
+          }
+
+          function actualizarPosicion() {
+            track.style.transform =`translateX(-${posicionCarrusel * 50}%)`;
+          }
+
+          function moverCarrusel(direccion) {
+            if (animando || totalImagenes < 2) return;
+            animando = true;
+            posicionCarrusel += direccion;
+            actualizarPosicion();
+          }
+
+          track.addEventListener('transitionend', function() {
+            if (posicionCarrusel >= totalImagenes + 2) {
+              posicionCarrusel = 2;
+              track.style.transition = 'none';
+              actualizarPosicion();
+            }
+
+            if (posicionCarrusel < 2) {
+              posicionCarrusel = totalImagenes + 1;
+              track.style.transition = 'none';
+              actualizarPosicion();
+            }
+
+            animando = false;
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                track.style.transition = 'transform .5s ease';
+              });
+            });
+          });
+
+          contenedor.addEventListener('pointerdown', function(e) {
+            if (animando) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            inicioX = e.clientX;
+            arrastrando = true;
+            contenedor.setPointerCapture(e.pointerId);
+          });
+
+          contenedor.addEventListener('pointerup', function(e) {
+            if (!arrastrando) return;
+            const diferencia = e.clientX - inicioX;
+            arrastrando = false;
+
+            if (Math.abs(diferencia) > 40) {
+              if (diferencia < 0) {
+                moverCarrusel(1);
+              } else {
+                moverCarrusel(-1);
+              }
+            }
+          });
+
+          contenedor.addEventListener('pointercancel', function() {
+            arrastrando = false;
+          });
+
+          inicializarCarrusel();
+        </script>
       </div>
-    </section>
-
-
-    <!-- mobile -->
-
-
-    <section class="hero-slider owl-slider d-xs-block  d-sm-none d-md-none d-lg-none d-md-none" style="min-height:auto; background-image: url(../../public/images/img/hero-slider/main-bg1.webp);">
-      <style>
-        .hero-slider>.owl-carousel.dots-inside .owl-dots {
-          background-color: #991d1d00;
-          border: 1px solid #991d1d00
-        }
-      </style>
-
-      <div id="carousel" style="min-height:auto;display:flex; align-items:center;" class="owl-carousel  carrusel large-controls dots-inside ">
-        <?php
-        if (!class_exists('SlideController')) {
-          include $_SERVER['DOCUMENT_ROOT'] . '/fibra-optica/models/Home/Slide.Controller.php';
-        }
-        $SlideController = new SlideController();
-        $ResultSlide = $SlideController->get();
-        foreach ($ResultSlide->records as $key => $Slide) {
-          $linkIzquierda = $Slide->UrlImg1 == '' ? '#' : $Slide->UrlImg1;
-          // $linkDerecha = $Slide->UrlImg2 == '' ? '#' : $Slide->UrlImg2;
-          $ImgIzquierda = '../../public/images/img_spl/slide/img1/' . $Slide->PathImg1;
-          // $ImgDerecha = '../../public/images/img_spl/slide/img2/'.$Slide->PathImg2;
-        ?>
-          <div class="item cloned" style="width:600px">
-            <div class="container" style="width:100%; max-width:100%;padding-right: 0px; padding-left: 0px;margin-right: 0px; margin-left: 0px;">
-              <a style="width:100%; display: flex; justify-content: flex-end" class="justify-content-end float-right" href="<?php echo $linkIzquierda; ?>" target="<?php echo $Slide->TargetLink1 ?>">
-                <img style="min-height: 250px; width:100%; display: flex; justify-content: flex-end" class="img-fluid d-block mx-auto" src="<?php echo $ImgIzquierda; ?>" alt="<?php echo $Slide->Descripcion; ?>">
-              </a>
-            </div>
-          </div>
-        <?php } ?>
-      </div>
-
-
     </section>
 
     <!-- Top Categorias-->
