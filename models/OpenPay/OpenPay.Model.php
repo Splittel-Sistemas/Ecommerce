@@ -161,7 +161,7 @@
 						'method'            => 'card',
 						'source_id'         => $this->TokenId,//token tarjeta
 						'amount'            => $Amount,
-						"currency"          => $_POST['monedaPago'] == 'USD' ? 'USD' : 'MXN',
+						"currency"          => $_POST['monedaPago'] == 'USD' ? 'USD' : 'MXP',
 						'description'       => "Pago con tarjeta",
 						'order_id'			=> $Pedido->GetKey(),
 						'device_session_id' => $this->DeviceSessionId,// sessionDev []
@@ -217,7 +217,7 @@
 						$chargeData = array(
 							"method" => "card",
 							"amount" => $Amount,
-							"currency" => $_POST["monedaPago"] == 'USD' ? 'USD' : 'MXN',
+							"currency" => $_POST["monedaPago"] == 'USD' ? 'USD' : 'MXP',
 							"description" => "Pedido Número ".$Pedido->GetKey(),
 							"order_id" => $Pedido->GetKey(),
 							'source_id' => $this->TokenId,//token tarjeta
@@ -232,7 +232,7 @@
 						$chargeData = array(
 							"method" => "card",
 							"amount" => $Amount,
-							"currency" => $_POST["monedaPago"] == 'USD' ? 'USD' : 'MXN',
+							"currency" => $_POST["monedaPago"] == 'USD' ? 'USD' : 'MXP',
 							"description" => "Pedido Número ".$Pedido->GetKey(),
 							"order_id" => $Pedido->GetKey(),
 							'source_id' => $this->TokenId,//token tarjeta
