@@ -30,6 +30,19 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
 
     <!-- Main Slider  ESCRITORIO-->
     <style>
+      #video-slider {
+        height: 365px !important;
+        object-fit: cover;
+        display: block;
+      }
+
+      @media (max-width: 600px) {
+        #video-slider {
+          height: auto !important;
+          object-fit: contain !important;
+        }
+      }
+
       .carousel-item {
         position: relative;
         display: none;
@@ -70,7 +83,7 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
 
         <div class="col-lg-6 col-md-12 col-sm-12 p-1">
           <a href="<?php echo $arrayVideoSlider['url']; ?>">
-            <video class="w-100" style="height:365px !important; object-fit:cover; display:block;" src="<?php echo $arrayVideoSlider['video']; ?>" autoplay loop muted playsinline></video>
+            <video id="video-slider" class="w-100" src="<?php echo $arrayVideoSlider['video']; ?>" autoplay loop muted playsinline></video>
           </a>
         </div>
 
@@ -83,7 +96,7 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
             </button>
 
             <div id="contenedorCarrusel" class="w-100 overflow-hidden" style="height:365px; touch-action:pan-y; cursor:grab;"">
-              <div id="trackCarrusel" class="d-flex h-100" style="transition:transform .5s ease;">
+              <div id=" trackCarrusel" class="d-flex h-100" style="transition:transform .5s ease;">
               <?php foreach ($arrayImagesSlider as $imagenslider) { ?>
                 <div class="h-100 pl-1 pr-1" style="flex:0 0 50%;">
                   <a href="<?php echo $imagenslider['url']; ?>">
