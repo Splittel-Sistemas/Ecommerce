@@ -30,6 +30,12 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
 
     <!-- Main Slider  ESCRITORIO-->
     <style>
+      #contenedorCarrusel {
+        height: 365px;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+
       #video-slider {
         height: 365px !important;
         object-fit: cover;
@@ -40,6 +46,16 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
         #video-slider {
           height: auto !important;
           object-fit: contain !important;
+        }
+
+        #trackCarrusel>div {
+          flex: 0 0 100% !important;
+        }
+      }
+
+      @media (max-width: 990px) {
+        #contenedorCarrusel {
+          height: 600px;
         }
       }
 
@@ -95,128 +111,139 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
               &#10094;
             </button>
 
-            <div id="contenedorCarrusel" class="w-100 overflow-hidden" style="height:365px; touch-action:pan-y; cursor:grab;"">
-              <div id=" trackCarrusel" class="d-flex h-100" style="transition:transform .5s ease;">
-              <?php foreach ($arrayImagesSlider as $imagenslider) { ?>
-                <div class="h-100 pl-1 pr-1" style="flex:0 0 50%;">
-                  <a href="<?php echo $imagenslider['url']; ?>">
-                    <div class="h-100" style="flex:0 0 50%;">
-                      <img src="<?php echo $imagenslider['img']; ?>" class="w-100 h-100" style="object-fit:cover;" alt="Imagen Slider">
-                    </div>
-                  </a>
-                </div>
-              <?php } ?>
+            <div id="contenedorCarrusel" class="w-100 overflow-hidden">
+              <div id="trackCarrusel" class="d-flex h-100" style="transition:transform .5s ease;">
+                <?php foreach ($arrayImagesSlider as $imagenslider) { ?>
+                  <div class="h-100 pl-1 pr-1" style="flex:0 0 50%;">
+                    <a href="<?php echo $imagenslider['url']; ?>">
+                      <div class="h-100" style="flex:0 0 50%;">
+                        <img src="<?php echo $imagenslider['img']; ?>" class="w-100 h-100" style="object-fit:cover;" alt="Imagen Slider">
+                      </div>
+                    </a>
+                  </div>
+                <?php } ?>
+              </div>
             </div>
+
+            <button type="button" class="btn btn-link text-danger p-0 m-0" onclick="moverCarrusel(1)" style="font-size:16px; text-decoration:none; padding: 2px !important;">
+              &#10095;
+            </button>
           </div>
-
-          <button type="button" class="btn btn-link text-danger p-0 m-0" onclick="moverCarrusel(1)" style="font-size:16px; text-decoration:none; padding: 2px !important;">
-            &#10095;
-          </button>
         </div>
-      </div>
-      <script>
-        const track = document.getElementById('trackCarrusel');
-        const contenedor = document.getElementById('contenedorCarrusel');
+        <script>
+          const track = document.getElementById('trackCarrusel');
+          const contenedor = document.getElementById('contenedorCarrusel');
 
-        let posicionCarrusel = 2;
-        let totalImagenes = 0;
-        let animando = false;
-        let inicioX = 0;
-        let arrastrando = false;
+          const pantallaChica = window.matchMedia('(max-width: 599.98px)');
+          const paso = () => pantallaChica.matches ? 100 : 50;
 
-        function inicializarCarrusel() {
-          const imagenes = Array.from(track.children);
-          totalImagenes = imagenes.length;
-          if (totalImagenes < 2) return;
-          const clonesInicio = imagenes.slice(-2).map(img => img.cloneNode(true));
-          const clonesFinal = imagenes.slice(0, 2).map(img => img.cloneNode(true));
+          let posicionCarrusel = 2;
+          let totalImagenes = 0;
+          let animando = false;
+          let inicioX = 0;
+          let arrastrando = false;
 
-          clonesInicio.reverse().forEach(img => {
-            track.prepend(img);
-          });
+          function inicializarCarrusel() {
+            const imagenes = Array.from(track.children);
+            totalImagenes = imagenes.length;
+            if (totalImagenes < 2) return;
+            const clonesInicio = imagenes.slice(-2).map(img => img.cloneNode(true));
+            const clonesFinal = imagenes.slice(0, 2).map(img => img.cloneNode(true));
 
-
-          clonesFinal.forEach(img => {
-            track.append(img);
-          });
-
-
-          posicionCarrusel = 2;
-          track.style.transition = 'none';
-          actualizarPosicion();
-
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              track.style.transition = 'transform .5s ease';
+            clonesInicio.reverse().forEach(img => {
+              track.prepend(img);
             });
-          });
-        }
 
-        function actualizarPosicion() {
-          track.style.transform = `translateX(-${posicionCarrusel * 50}%)`;
-        }
 
-        function moverCarrusel(direccion) {
-          if (animando || totalImagenes < 2) return;
-          animando = true;
-          posicionCarrusel += direccion;
-          actualizarPosicion();
-        }
+            clonesFinal.forEach(img => {
+              track.append(img);
+            });
 
-        track.addEventListener('transitionend', function() {
-          if (posicionCarrusel >= totalImagenes + 2) {
+
             posicionCarrusel = 2;
             track.style.transition = 'none';
             actualizarPosicion();
+
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                track.style.transition = 'transform .5s ease';
+              });
+            });
           }
 
-          if (posicionCarrusel < 2) {
-            posicionCarrusel = totalImagenes + 1;
-            track.style.transition = 'none';
+          function actualizarPosicion() {
+            //track.style.transform = `translateX(-${posicionCarrusel * 50}%)`;
+            track.style.transform = `translateX(-${posicionCarrusel * paso()}%)`;
+          }
+
+          function moverCarrusel(direccion) {
+            if (animando || totalImagenes < 2) return;
+            animando = true;
+            posicionCarrusel += direccion;
             actualizarPosicion();
           }
 
-          animando = false;
+          track.addEventListener('transitionend', function() {
+            if (posicionCarrusel >= totalImagenes + 2) {
+              posicionCarrusel = 2;
+              track.style.transition = 'none';
+              actualizarPosicion();
+            }
 
-          requestAnimationFrame(() => {
+            if (posicionCarrusel < 2) {
+              posicionCarrusel = totalImagenes + 1;
+              track.style.transition = 'none';
+              actualizarPosicion();
+            }
+
+            animando = false;
+
             requestAnimationFrame(() => {
-              track.style.transition = 'transform .5s ease';
+              requestAnimationFrame(() => {
+                track.style.transition = 'transform .5s ease';
+              });
             });
           });
-        });
 
-        contenedor.addEventListener('pointerdown', function(e) {
-          if (animando) return;
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          inicioX = e.clientX;
-          arrastrando = true;
-          contenedor.setPointerCapture(e.pointerId);
-        });
+          pantallaChica.addEventListener('change', () => {
+            track.style.transition = 'none';
+            track.style.transform = `translateX(-${posicionCarrusel * paso()}%)`;
+            track.offsetHeight;
+            track.style.transition = 'transform 0.5s';
+          });
 
-        contenedor.addEventListener('pointerup', function(e) {
-          if (!arrastrando) return;
-          const diferencia = e.clientX - inicioX;
-          arrastrando = false;
+          contenedor.addEventListener('pointerdown', function(e) {
+            if (animando) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            inicioX = e.clientX;
+            arrastrando = true;
+            contenedor.setPointerCapture(e.pointerId);
+          });
 
-          if (Math.abs(diferencia) > 40) {
-            if (diferencia < 0) {
-              moverCarrusel(1);
-            } else {
-              moverCarrusel(-1);
+          contenedor.addEventListener('pointerup', function(e) {
+            if (!arrastrando) return;
+            const diferencia = e.clientX - inicioX;
+            arrastrando = false;
+
+            if (Math.abs(diferencia) > 40) {
+              if (diferencia < 0) {
+                moverCarrusel(1);
+              } else {
+                moverCarrusel(-1);
+              }
             }
-          }
-        });
+          });
 
-        contenedor.addEventListener('pointercancel', function() {
-          arrastrando = false;
-        });
+          contenedor.addEventListener('pointercancel', function() {
+            arrastrando = false;
+          });
 
-        inicializarCarrusel();
-      </script>
+          inicializarCarrusel();
+        </script>
       </div>
     </section>
 
-    <!-- Top Categorias-->
+    <!--Categorias-->
     <section class="container">
       <!-- ENCABEZADO -->
       <div class="row align-items-center mb-3">
