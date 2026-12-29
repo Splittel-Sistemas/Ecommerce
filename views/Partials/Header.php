@@ -448,6 +448,104 @@ try {
     }
   }
 </style>
+
+<style>
+  .mega-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+    width: 70vw;
+  }
+
+  .mega-lateral {
+    width: 235px;
+    flex-shrink: 0;
+    background: #f6f6f6;
+    border-right: 1px solid #e5e5e5;
+    padding: 12px 10px;
+  }
+
+  .mega-lateral .nav-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    color: #333;
+    font-size: 14px;
+    padding: 15px 14px;
+    margin-bottom: 4px;
+  }
+
+  .mega-lateral .nav-link i:first-child {
+    width: 28px;
+  }
+
+  .mega-lateral .nav-link i:last-child {
+    margin-left: auto;
+    font-size: 11px;
+  }
+
+  .mega-lateral .nav-link.active {
+    background: #bf2031;
+    color: #fff;
+  }
+
+  .mega-contenido {
+    flex: 1;
+    position: relative;
+    padding: 24px 28px;
+    min-height: 480px;
+  }
+
+  .mega-contenido .tab-content {
+    border: none !important;
+  }
+
+  .mega-contenido h4 {
+    font-weight: 700;
+    margin-bottom: 28px;
+  }
+
+  .mega-contenido a {
+    display: block;
+    color: #444;
+    font-size: 14px;
+    padding: 8px 0;
+  }
+
+  .mega-contenido a:hover {
+    color: #bf2031;
+    text-decoration: none;
+  }
+
+  .mega-cerrar {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    z-index: 1;
+  }
+
+  @media (max-width: 767.98px) {
+    .mega-menu.show {
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .mega-lateral {
+      width: 100%;
+    }
+
+    .mega-contenido {
+      min-height: 0;
+      flex: none;
+    }
+  }
+</style>
 <!-- Remove "navbar-sticky" class to make navigation bar scrollable with the page.-->
 <header class="site-header navbar-sticky">
 
@@ -470,28 +568,71 @@ try {
       <div class="search-box-inner align-self-center" id="busqueda">
         <div class="search-box d-flex">
           <div class="btn-group categories-btn">
-            <button class="btn btn-secondary dropdown-toggle" data-toggle="dropdown"><i class="icon-menu text-lg"></i>&nbsp;Categor&iacute;as</button>
-            <div class="dropdown-menu mega-dropdown">
-              <?php
-              $CategoriaController = new CategoriaController();
-              $CategoriaController->filter = "WHERE activo='si'";
-              $CategoriaController->order = "";
-              $response = $CategoriaController->get();
+            <button class="btn btn-secondary dropdown-toggle" data-toggle="collapse" data-target="#megaMenu" aria-expanded="false" aria-controls="megaMenu"><i class="icon-menu text-lg"></i>&nbsp;Categor&iacute;as</button>
+            <div class="collapse mega-menu" id="megaMenu">
+              <div class="d-md-flex">
+                <!-- Categorías -->
+                <div class="mega-lateral nav flex-column nav-pills flex-nowrap" role="tablist">
+                  <?php
+                  $CategoriaController = new CategoriaController();
+                  $CategoriaController->filter = "WHERE activo='si'";
+                  $CategoriaController->order = "";
+                  $response = $CategoriaController->get();
 
-              foreach ($response->records as $CategoriaCont => $Categoria) :
-                if ($CategoriaCont == 0 || ($CategoriaCont == 4)) : ?>
-                  <div class="row">
-                  <?php endif ?>
-                  <div class="col-sm-3">
-                    <a class="d-block navi-link text-center mb-30" href="../Productos/categorias.php?id_ct=<?php echo $Categoria->CodigoKey; ?>&nom=<?php echo url_amigable($Categoria->Descripcion); ?>">
-                      <img class="d-block" src="../../public/images/img_spl/categorias/<?php echo $Categoria->Img; ?>">
-                      <span class="text-gray-dark"><?php echo $Categoria->Descripcion; ?></span>
+                  $primero = true;
+
+                  foreach ($response->records as $CategoriaCont => $Categoria) : ?>
+                    <a class="nav-link <?php echo $primero ? 'active' : ''; ?>" data-toggle="pill" href="#cat-<?php echo $Categoria->CodigoKey; ?>" role="tab">
+                      <i class="fas fa-random"></i><span><?php echo $Categoria->Descripcion; ?></span><i class="fas fa-chevron-right"></i>
                     </a>
+                  <?php
+                    $primero = false;
+                  endforeach
+                  ?>
+                </div>
+
+                <!-- Subcategorías -->
+                <div class="mega-contenido">
+                  <button type="button" class="close mega-cerrar" data-toggle="collapse" data-target="#megaMenu" aria-label="Cerrar">&times;</button>
+                  <div class="tab-content">
+
+                    <?php
+                    if (!class_exists("SubmenuController")) {
+                      include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Submenu/Submenu.Controller.php';
+                    }
+                    $SubmenuController = new SubmenuController();
+
+                    $primero = true;
+
+                    foreach ($response->records as $CategoriaCont => $Categoria) {
+                      $SubmenuController->filter = "WHERE id_categoria = '" . $Categoria->CodigoKey . "' AND activo='si'   ";
+                      $SubmenuController->order = "";
+                      $listaSubCategorias = $SubmenuController->get();
+                    ?>
+
+                      <div class="tab-pane <?php echo $primero ? 'active' : ''; ?>" id="cat-<?php echo $Categoria->CodigoKey; ?>" role="tabpanel">
+                        <h4><?php echo $Categoria->Descripcion; ?></h4>
+                        <div class="row">
+                          <?php
+                          foreach ($listaSubCategorias->records as $subcategoria) {
+                            $urlCat = '#';
+                            if ($subcategoria->nivel == 2) {
+                              $urlCat = '/fibra-optica/views/Productos/categorias.php?id_sbct=' . $subcategoria->Key;
+                            } else {
+                              $urlCat = '/fibra-optica/views/Productos/categorias.php?id_sbct=' . $subcategoria->CategoriasKey . '&id_gpo=' . $subcategoria->Key;
+                            }
+                          ?>
+                            <div class="col-lg-4"><a style="text-decoration: none;" href="<?php echo $urlCat; ?>"><?php echo $subcategoria->Descripcion; ?></a></div>
+                          <?php } ?>
+                        </div>
+                      </div>
+                    <?php
+                      $primero = false;
+                    }
+                    ?>
                   </div>
-                  <?php if ($CategoriaCont == 3 || $CategoriaCont == 6) : ?>
-                  </div>
-                <?php endif ?>
-              <?php endforeach ?>
+                </div>
+              </div>
             </div>
           </div>
           <form class="input-group"><span class="input-group-btn">
