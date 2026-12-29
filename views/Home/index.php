@@ -70,7 +70,7 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
 
         <div class="col-lg-6 col-md-12 col-sm-12 p-1">
           <a href="<?php echo $arrayVideoSlider['url']; ?>">
-            <video class="w-100" style="height:365px !important; object-fit:cover; display:block;" src="<?php echo $arrayVideoSlider['video']; ?>" autoplay loop></video>
+            <video class="w-100" style="height:365px !important; object-fit:cover; display:block;" src="<?php echo $arrayVideoSlider['video']; ?>" autoplay loop muted playsinline></video>
           </a>
         </div>
 
@@ -208,13 +208,11 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
       <!-- ENCABEZADO -->
       <div class="row align-items-center mb-3">
 
-        <div class="col-10 text-center">
-          <h4 class="mb-0">
-            Todo lo que necesitas para tu infraestructura de red en un solo lugar
-          </h4>
+        <div class="col-11 text-center">
+          <h2 class="mb-0">Todo lo que necesitas para tu infraestructura de red en un solo lugar</h2>
         </div>
 
-        <div class="col-2 text-right">
+        <div class="col-1 text-center">
           <button type="button" id="btnCategorias" class="btn btn-link text-danger p-0" onclick="toggleCategorias()">
             Ver todo +
           </button>
