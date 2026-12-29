@@ -208,11 +208,11 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
       <!-- ENCABEZADO -->
       <div class="row align-items-center mb-3">
 
-        <div class="col-11 text-center">
+        <div class="col-lg-11 col-md-9 col-sm-12 text-center">
           <h2 class="mb-0">Todo lo que necesitas para tu infraestructura de red en un solo lugar</h2>
         </div>
 
-        <div class="col-1 text-center">
+        <div class="col-lg-1 col-md-3 col-sm-12 text-center">
           <button type="button" id="btnCategorias" class="btn btn-link text-danger p-0" onclick="toggleCategorias()">
             Ver todo +
           </button>
