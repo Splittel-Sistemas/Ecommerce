@@ -84,199 +84,198 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
 
             <div id="contenedorCarrusel" class="w-100 overflow-hidden" style="height:365px; touch-action:pan-y; cursor:grab;"">
               <div id="trackCarrusel" class="d-flex h-100" style="transition:transform .5s ease;">
-                <?php foreach ($arrayImagesSlider as $imagenslider) { ?>
-                  <div class="h-100 pl-1 pr-1" style="flex:0 0 50%;">
-                    <a href="<?php echo $imagenslider['url']; ?>">
-                      <div class="h-100" style="flex:0 0 50%;">
-                        <img src="<?php echo $imagenslider['img']; ?>" class="w-100 h-100" style="object-fit:cover;" alt="Imagen Slider">
-                      </div>
-                    </a>
-                  </div>
-                <?php } ?>
-              </div>
+              <?php foreach ($arrayImagesSlider as $imagenslider) { ?>
+                <div class="h-100 pl-1 pr-1" style="flex:0 0 50%;">
+                  <a href="<?php echo $imagenslider['url']; ?>">
+                    <div class="h-100" style="flex:0 0 50%;">
+                      <img src="<?php echo $imagenslider['img']; ?>" class="w-100 h-100" style="object-fit:cover;" alt="Imagen Slider">
+                    </div>
+                  </a>
+                </div>
+              <?php } ?>
             </div>
-
-            <button type="button" class="btn btn-link text-danger p-0 m-0" onclick="moverCarrusel(1)" style="font-size:16px; text-decoration:none; padding: 2px !important;">
-              &#10095;
-            </button>
           </div>
+
+          <button type="button" class="btn btn-link text-danger p-0 m-0" onclick="moverCarrusel(1)" style="font-size:16px; text-decoration:none; padding: 2px !important;">
+            &#10095;
+          </button>
         </div>
-        <script>
-          const track = document.getElementById('trackCarrusel');
-          const contenedor = document.getElementById('contenedorCarrusel');
+      </div>
+      <script>
+        const track = document.getElementById('trackCarrusel');
+        const contenedor = document.getElementById('contenedorCarrusel');
 
-          let posicionCarrusel = 2;
-          let totalImagenes = 0;
-          let animando = false;
-          let inicioX = 0;
-          let arrastrando = false;
+        let posicionCarrusel = 2;
+        let totalImagenes = 0;
+        let animando = false;
+        let inicioX = 0;
+        let arrastrando = false;
 
-          function inicializarCarrusel() {
-            const imagenes = Array.from(track.children);
-            totalImagenes = imagenes.length;
-            if (totalImagenes < 2) return;
-            const clonesInicio = imagenes.slice(-2).map(img => img.cloneNode(true));
-            const clonesFinal = imagenes.slice(0, 2).map(img => img.cloneNode(true));
+        function inicializarCarrusel() {
+          const imagenes = Array.from(track.children);
+          totalImagenes = imagenes.length;
+          if (totalImagenes < 2) return;
+          const clonesInicio = imagenes.slice(-2).map(img => img.cloneNode(true));
+          const clonesFinal = imagenes.slice(0, 2).map(img => img.cloneNode(true));
 
-            clonesInicio.reverse().forEach(img => {
-              track.prepend(img);
+          clonesInicio.reverse().forEach(img => {
+            track.prepend(img);
+          });
+
+
+          clonesFinal.forEach(img => {
+            track.append(img);
+          });
+
+
+          posicionCarrusel = 2;
+          track.style.transition = 'none';
+          actualizarPosicion();
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              track.style.transition = 'transform .5s ease';
             });
+          });
+        }
 
+        function actualizarPosicion() {
+          track.style.transform = `translateX(-${posicionCarrusel * 50}%)`;
+        }
 
-            clonesFinal.forEach(img => {
-              track.append(img);
-            });
+        function moverCarrusel(direccion) {
+          if (animando || totalImagenes < 2) return;
+          animando = true;
+          posicionCarrusel += direccion;
+          actualizarPosicion();
+        }
 
-
+        track.addEventListener('transitionend', function() {
+          if (posicionCarrusel >= totalImagenes + 2) {
             posicionCarrusel = 2;
             track.style.transition = 'none';
             actualizarPosicion();
-
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                track.style.transition = 'transform .5s ease';
-              });
-            });
           }
 
-          function actualizarPosicion() {
-            track.style.transform =`translateX(-${posicionCarrusel * 50}%)`;
-          }
-
-          function moverCarrusel(direccion) {
-            if (animando || totalImagenes < 2) return;
-            animando = true;
-            posicionCarrusel += direccion;
+          if (posicionCarrusel < 2) {
+            posicionCarrusel = totalImagenes + 1;
+            track.style.transition = 'none';
             actualizarPosicion();
           }
 
-          track.addEventListener('transitionend', function() {
-            if (posicionCarrusel >= totalImagenes + 2) {
-              posicionCarrusel = 2;
-              track.style.transition = 'none';
-              actualizarPosicion();
-            }
+          animando = false;
 
-            if (posicionCarrusel < 2) {
-              posicionCarrusel = totalImagenes + 1;
-              track.style.transition = 'none';
-              actualizarPosicion();
-            }
-
-            animando = false;
-
+          requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                track.style.transition = 'transform .5s ease';
-              });
+              track.style.transition = 'transform .5s ease';
             });
           });
+        });
 
-          contenedor.addEventListener('pointerdown', function(e) {
-            if (animando) return;
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-            inicioX = e.clientX;
-            arrastrando = true;
-            contenedor.setPointerCapture(e.pointerId);
-          });
+        contenedor.addEventListener('pointerdown', function(e) {
+          if (animando) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          inicioX = e.clientX;
+          arrastrando = true;
+          contenedor.setPointerCapture(e.pointerId);
+        });
 
-          contenedor.addEventListener('pointerup', function(e) {
-            if (!arrastrando) return;
-            const diferencia = e.clientX - inicioX;
-            arrastrando = false;
+        contenedor.addEventListener('pointerup', function(e) {
+          if (!arrastrando) return;
+          const diferencia = e.clientX - inicioX;
+          arrastrando = false;
 
-            if (Math.abs(diferencia) > 40) {
-              if (diferencia < 0) {
-                moverCarrusel(1);
-              } else {
-                moverCarrusel(-1);
-              }
+          if (Math.abs(diferencia) > 40) {
+            if (diferencia < 0) {
+              moverCarrusel(1);
+            } else {
+              moverCarrusel(-1);
             }
-          });
+          }
+        });
 
-          contenedor.addEventListener('pointercancel', function() {
-            arrastrando = false;
-          });
+        contenedor.addEventListener('pointercancel', function() {
+          arrastrando = false;
+        });
 
-          inicializarCarrusel();
-        </script>
+        inicializarCarrusel();
+      </script>
       </div>
     </section>
 
     <!-- Top Categorias-->
-    <h1 class="h3 padding-top-2x text-center"> Distribución de soluciones integrales de fibra óptica y cableado estructurado. <span id="teste"></span></h1>
-    <section class="container padding-top-2x padding-bottom-2x  d-flex justify-content-around ">
-      <div class="row  ">
-        <?php
-        if (!class_exists("CategoriaController")) {
-          include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Categorias/Categoria.Controller.php';
-        }
-        $CategoriaController = new CategoriaController();
-        $CategoriaController->filter = "WHERE activo='si' AND menu3='si'";
-        $CategoriaController->order = "";
-        $ResultCategoria = $CategoriaController->get();
-        $CategoriaCont3 = 1;
+    <section class="container">
+      <!-- ENCABEZADO -->
+      <div class="row align-items-center mb-3">
 
-        foreach ($ResultCategoria->records as $key => $Categoria) {
-
-        ?>
-          <div class="col text-center" style="padding-right: 0px;padding-left: 0px;">
-            <a style="text-decoration:none" href="../Productos/categorias.php?id_ct=<?php echo $Categoria->CodigoKey; ?>&nom=<?php echo url_amigable($Categoria->Descripcion); ?>">
-              <img style="hover:color:red" onmouseover="this.src='../../public/images/img_spl/categorias/a_<?php echo $Categoria->Img ?>'" onmouseout="this.src='../../public/images/img_spl/categorias/<?php echo $Categoria->Img ?>'" class="d-block w-75 img-thumbnail rounded mx-auto mb-4" src="../../public/images/img_spl/categorias/<?php echo $Categoria->Img ?>" alt="Categorias">
-              <h6 style="font-size: 12px;" class="mb-2" onMouseOver="this.style.color='#006da3'" onMouseOut="this.style.color='black'"><?php echo $Categoria->Descripcion ?></h6>
-
-            </a>
-            <p class="text-sm text-muted mb-0"></p>
-          </div>
-        <?php if ($CategoriaCont3 == 4) {
-            echo '<div class="w-100 d-xs-block  d-sm-block d-md-none d-lg-none d-md-none "></div>';
-          }
-          $CategoriaCont3++;
-        } ?>
-
-
-      </div>
-    </section>
-
-    <!-- <section class="container padding-top-2x padding-bottom-2x  d-flex justify-content-around d-none d-sm-none d-lg-block">
-
-      <div class="d-flex justify-content-between col-md-12 col-lg-12 col-12">
-
-        <div class="row col-md-12 col-lg-12 col-12">
-
-          <?php
-          if (!class_exists("CategoriaController")) {
-            include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Categorias/Categoria.Controller.php';
-          }
-          $CategoriaController = new CategoriaController();
-          $CategoriaController->filter = "WHERE activo='si'";
-          $CategoriaController->order = "";
-          $ResultCategoria = $CategoriaController->get();
-          $CategoriaCont = 1;
-
-          foreach ($ResultCategoria->records as $key => $Categoria) {
-            if ($CategoriaCont == 1 || ($CategoriaCont) == 5) {
-          ?>
-              <div class="col-md-6 col-12">
-                <div class="row">
-                <?php } ?>
-                <div class="col-md-3 col-12 text-center mb-25">
-                  <a style="text-decoration:none" href="../Productos/categorias.php?id_ct=<?php echo $Categoria->CodigoKey; ?>&nom=<?php echo url_amigable($Categoria->Descripcion); ?>">
-                    <img style="hover:color:red" onmouseover="this.src='../../public/images/img_spl/categorias/a_<?php echo $Categoria->Img ?>'" onmouseout="this.src='../../public/images/img_spl/categorias/<?php echo $Categoria->Img ?>'" class="d-block w-75 img-thumbnail rounded mx-auto mb-4" src="../../public/images/img_spl/categorias/<?php echo $Categoria->Img ?>" alt="Categorias">
-                    <h6 style="font-size: 15px;" class="mb-2" onMouseOver="this.style.color='#006da3'" onMouseOut="this.style.color='black'"><?php echo $Categoria->Descripcion ?></h6>
-                  </a>
-                  <p class="text-sm text-muted mb-0"></p>
-                </div>
-                <?php
-                if (($CategoriaCont == 4) || $CategoriaCont == 8) { ?>
-                </div>
-              </div>
-          <?php }
-                $CategoriaCont++;
-              } ?>
+        <div class="col-10 text-center">
+          <h4 class="mb-0">
+            Todo lo que necesitas para tu infraestructura de red en un solo lugar
+          </h4>
         </div>
+
+        <div class="col-2 text-right">
+          <button type="button" id="btnCategorias" class="btn btn-link text-danger p-0" onclick="toggleCategorias()">
+            Ver todo +
+          </button>
+        </div>
+
       </div>
-    </section> -->
+
+      <!-- CATEGORÍAS -->
+      <div class="row mb-3" id="contenedorCategorias">
+        <?php
+        if (!class_exists("SubcategoriasN1Controller")) {
+          include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Subcategorias/SubcategoriasN1.Controller.php';
+        }
+        $subcategoriasN1Controller = new SubcategoriasN1Controller();
+        $subcategoriasN1Controller->filter = "WHERE activo='si' AND nivel_configurable=2";
+        $subcategoriasN1Controller->order = "";
+        $subcategiriasN1 = $subcategoriasN1Controller->get();
+
+        foreach ($subcategiriasN1->records as $indice => $subcategoria) {
+          $imgUrl = file_exists(("../../public/images/img_spl/subsubcategorias/" . $subcategoria->FolderName . ".jpg"))
+            ? "../../public/images/img_spl/subsubcategorias/" . $subcategoria->FolderName . ".jpg"
+            : "../../public/images/img_spl/notfound1.png";
+        ?>
+          <div class="col-sm-4 col-md-3 col-lg-2 categoria-item <?php echo $indice > 5 ? 'd-none' : ''; ?>">
+            <div class="border rounded mb-3 p-2 text-center d-flex flex-column justify-content-between" style="height:185px; border: 1px solid #d8d3d3;">
+              <div class="d-flex align-items-center justify-content-center" style="height:125px;">
+                <img src="<?php echo $imgUrl; ?>" class="img-fluid" style="max-height:115px; max-width:100%; object-fit:contain;">
+              </div>
+
+              <div class="d-flex align-items-center justify-content-center" style="height:45px;">
+                <p class="mb-0" style="font-size:14px; line-height:18px; overflow:hidden;">
+                  <?php echo $subcategoria->Descripcion; ?>
+                </p>
+              </div>
+            </div>
+          </div>
+        <?php } ?>
+      </div>
+
+      <script>
+        function toggleCategorias() {
+          const categorias = document.querySelectorAll('.categoria-item');
+          const boton = document.getElementById('btnCategorias');
+          const limite = 6;
+          const mostrarTodas = boton.dataset.expanded !== 'true';
+
+          categorias.forEach((categoria, index) => {
+            if (index >= limite) {
+              categoria.classList.toggle('d-none', !mostrarTodas);
+            }
+          });
+
+          boton.dataset.expanded = mostrarTodas;
+
+          boton.textContent = mostrarTodas ?
+            'Ver menos -' :
+            'Ver todo +';
+        }
+      </script>
+
+    </section>
 
     <!-- Banners -->
     <section class="container padding-top-1x">
@@ -1204,7 +1203,7 @@ function imprimirTiempo($fecha, $hora)
       let now = new Date().getTime(),
         distance = countDown - now;
 
-      console.log(Math.floor(distance / (day)))
+      //console.log(Math.floor(distance / (day)))
       //$('#dias').empty(); 
       //$('#dias').html(Math.floor(distance / (day)));
 
