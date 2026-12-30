@@ -246,7 +246,7 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
     <!--Categorias-->
     <section class="container">
       <!-- ENCABEZADO -->
-      <div class="row align-items-center mb-3">
+      <div class="row align-items-center mt-5 mb-5">
 
         <div class="col-lg-11 col-md-9 col-sm-12 text-center">
           <h2 class="mb-0">Todo lo que necesitas para tu infraestructura de red en un solo lugar</h2>
