@@ -48,10 +48,6 @@ var _ajax_ = function (url, method, type, data, success) {
       }
     },
     error: function (jqXHR, textStatus, errorThrown) {
-      console.log(
-        "Error: " + errorThrown,
-        "Hubo un error en la llamada:  " + url + " | " + textStatus
-      );
       $("#customizer-backdrop").removeClass("active");
     },
   });
@@ -453,9 +449,10 @@ var getChecked = function (Elem) {
   return value;
 };
 
-let temporizador;
 
 var Buscador = function (Elem) {
+  let temporizador;
+
   document.getElementById('search-1').value = '';
   document.getElementById("SearchResult").style.display = 'block';
   document.getElementById("SearchResult").innerHTML = '';
