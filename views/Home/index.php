@@ -829,51 +829,6 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
       </div>
     </section>
 
-    <!-- Banner 1 -->
-    <!--
-     <section class="fw-section padding-top-2x padding-bottom-2x">
-    <div class="row col-md-12 col-lg-12 col-12">
-        <div class="col-md-12 col-lg-12 col-12 text-center">
-          <h1 class="col-md-12 col-lg-12 col-12" style="font-size: 18px;">Somos Fibremex, el Catálogo de las telecomunicaciones, con una oferta integral para redes y fibra óptica. <br/>Conoce Grupo Splittel, nuestra casa. Transpórtate en un clic.</h1>
-        </div>
-      </div>
-
-      <iframe frameBorder="0" style="height:625px;"  src="https://splittel.com/Splittour/" title="Splittour">
-      </iframe>
-     
-    </section>
-      -->
-    <!-- Banner 1 -->
-    <!--
-    <section class="fw-section padding-top-4x padding-bottom-10x" style="background-image: url(../../public/images/img_spl/banners/shop-banner-bg-02.png);">
-      <div class="container text-center"></div>
-    </section>
-      -->
-    <!-- Empalmadora -->
-    <!--
-    <section class="fw-section padding-top-4x padding-bottom-8x" style="background-image: url(../../public/images/img_spl/banners/empalmadora-core4s.jpg);"><span class="overlay" style="opacity: .3;"></span>
-      <div class="container text-center">
-        <div class="d-inline-block  text-white text-lg py-2 px-3 rounded"></div>
-        <div class="display-4 text-white py-4">&nbsp;</div>
-        <div class="d-inline-block w-200 pt-2">&nbsp;</div>
-        <div class="pt-5"></div>
-      </div>
-    </section>
-    <a class="d-block position-relative mx-auto mb-5 mb-md-0" href="#" style="max-width: 882px; margin-top: -300px; z-index: 10;">
-    <img class="d-block w-100" src="../../public/images/img_spl/banners/empalmadora1.png" alt="Empalmadora"></a>
-      -->
-    <!-- Distribuidores -->
-    <!--
-    <section class="fw-section padding-top-4x padding-bottom-10x" style="background-image: url(../../public/images/img_spl/banners/shop-banner-bg-04.webp);">
-      <div class="container text-center"></div>
-    </section>
-      -->
-    <!-- Sistema de canalización -->
-    <!--
-    <section class="fw-section padding-top-4x padding-bottom-8x" style="background-image: url(../../public/images/img_spl/banners/shop-banner-bg-05.webp);">
-      <div class="container text-center"></div>
-    </section>
-      -->
     <!-- Popular Brands Carousel-->
     <section class="bg-secondary padding-top-3x padding-bottom-3x">
       <div class="container">
