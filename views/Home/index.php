@@ -77,6 +77,8 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
         display: block;
       }
     </style>
+
+    <!--SLIDER-->
     <section class="container">
       <div class="row align-items-stretch mt-3">
         <?php
