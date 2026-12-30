@@ -19,8 +19,6 @@ if (!class_exists("SubmenuController")) {
 if (!class_exists("SolucionesTopController")) {
   include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/SolucionesTop/SolucionesTop.Controller.php';
 }
-# si no existe la $_SESSION['Ecommerce-WS-CurrencyRate']
-//if (!isset($_SESSION['Ecommerce-WS-CurrencyRate']) || $_SESSION['Ecommerce-WS-CurrencyRate'] == 'N/D') {
 if (!class_exists("GetCurrencyRateController")) {
   include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/WebService/Currency/GetCurrencyRate.Controller.php';
 }
@@ -579,14 +577,60 @@ try {
                   $CategoriaController->order = "";
                   $response = $CategoriaController->get();
 
-                  $primero = true;
+                  $linkActivo = '';
+                  $tabActivo = '';
+
+                  if (isset($_GET['id_ct'])) {
+                    $linkActivo = $_GET['id_ct'];
+                  } elseif (isset($_GET['id_sbct']) || isset($_GET['prd'])) {
+                    $subBusqueda = '';
+                    if (isset($_GET['id_sbct'])) {
+                      $subBusqueda = $_GET['id_sbct'];
+                    } elseif (isset($_GET['prd'])) {
+                      $subBusqueda = $_GET['prd'];
+                    }
+
+                    $SubmenuController = new SubmenuController();
+                    $SubmenuController->filter = "WHERE id = '" . $subBusqueda . "' AND nivel=2 AND activo='si' ";
+                    $SubmenuController->order = "";
+                    $Subcategoria = $SubmenuController->getBy();
+                    $linkActivo = $Subcategoria->FamiliaKey;
+
+                    if (isset($_GET['id_gpo'])) {
+                      $SubmenuController->filter = "WHERE id = '" . $_GET['id_gpo'] . "' AND activo='si' ";
+                      $SubmenuController->order = "";
+                      $Subcategoria1 = $SubmenuController->getBy();
+                      $tabActivo = $Subcategoria1->Key;
+                    } else {
+                      $tabActivo = $Subcategoria->Key;
+                    }
+                  } elseif (isset($_GET['id_prd'])) {
+                    $SubmenuController = new SubmenuController();
+                    $SubmenuController->filter = "WHERE codigo = '" . $_GET['id_prd'] . "' ";
+                    $SubmenuController->order = "ORDER BY id_categoria ASC";
+                    $ObjMenu = $SubmenuController->GetByFixedCode();
+
+                    $linkActivo = $ObjMenu->records[0]->FamiliaKey;
+                    $tabActivo = $ObjMenu->records[0]->Key;
+                  } elseif (isset($_GET['codigo'])) {
+                    $SubmenuController = new SubmenuController();
+                    $SubmenuController->filter = "WHERE codigo = '" . $_GET['codigo'] . "' ";
+                    $SubmenuController->order = "ORDER BY id_categoria ASC";
+                    $ObjMenu = $SubmenuController->getByConfigurableCode();
+
+                    $linkActivo = $ObjMenu->records[0]->FamiliaKey;
+                    $tabActivo = $ObjMenu->records[0]->Key;
+                  }
 
                   foreach ($response->records as $CategoriaCont => $Categoria) : ?>
-                    <a class="nav-link <?php echo $primero ? 'active' : ''; ?>" data-toggle="pill" href="#cat-<?php echo $Categoria->CodigoKey; ?>" role="tab">
-                      <i class="fas fa-random"></i><span><?php echo $Categoria->Descripcion; ?></span><i class="fas fa-chevron-right"></i>
+                    <a class="nav-link d-flex justify-content-between <?php echo $linkActivo == $Categoria->CodigoKey || $linkActivo == '' ? 'active' : ''; ?>" data-toggle="pill" href="#cat-<?php echo $Categoria->CodigoKey; ?>" role="tab">
+                      <span><?php echo $Categoria->Descripcion; ?></span>
+                      <span>&#10095;</span>
                     </a>
                   <?php
-                    $primero = false;
+                    if ($linkActivo == '') {
+                      $linkActivo = '000';
+                    }
                   endforeach
                   ?>
                 </div>
@@ -597,12 +641,11 @@ try {
                   <div class="tab-content">
 
                     <?php
-                    if (!class_exists("SubmenuController")) {
-                      include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Submenu/Submenu.Controller.php';
-                    }
                     $SubmenuController = new SubmenuController();
 
-                    $primero = true;
+                    if ($linkActivo == '000') {
+                      $linkActivo = '';
+                    }
 
                     foreach ($response->records as $CategoriaCont => $Categoria) {
                       $SubmenuController->filter = "WHERE id_categoria = '" . $Categoria->CodigoKey . "' AND activo='si'   ";
@@ -610,7 +653,7 @@ try {
                       $listaSubCategorias = $SubmenuController->get();
                     ?>
 
-                      <div class="tab-pane <?php echo $primero ? 'active' : ''; ?>" id="cat-<?php echo $Categoria->CodigoKey; ?>" role="tabpanel">
+                      <div class="tab-pane <?php echo $linkActivo == $Categoria->CodigoKey || $linkActivo == '' ? 'active' : ''; ?>" id="cat-<?php echo $Categoria->CodigoKey; ?>" role="tabpanel">
                         <h4><?php echo $Categoria->Descripcion; ?></h4>
                         <div class="row">
                           <?php
@@ -619,21 +662,84 @@ try {
                             if ($subcategoria->nivel == 2) {
                               $urlCat = '/fibra-optica/views/Productos/categorias.php?id_sbct=' . $subcategoria->Key;
                             } else {
-                              $urlCat = '/fibra-optica/views/Productos/categorias.php?id_sbct=' . $subcategoria->CategoriasKey . '&id_gpo=' . $subcategoria->Key;
+                              if ($subcategoria->CategoriasKey != null &&  $subcategoria->CategoriasKey != '') {
+                                $urlCat = '/fibra-optica/views/Productos/categorias.php?id_sbct=' . $subcategoria->CategoriasKey . '&id_gpo=' . $subcategoria->Key;
+                              }
                             }
+
+                            if ($urlCat != '#') {
                           ?>
-                            <div class="col-lg-4"><a style="text-decoration: none;" href="<?php echo $urlCat; ?>"><?php echo $subcategoria->Descripcion; ?></a></div>
-                          <?php } ?>
+                              <div class="col-lg-4"><a style="text-decoration: none; font-size: 13px; <?php echo $tabActivo == $subcategoria->Key ? 'color: #BF202F !important;' : ''; ?>" href="<?php echo $urlCat; ?>"><?php echo $subcategoria->Descripcion; ?></a></div>
+                          <?php
+                            }
+                          }
+                          ?>
                         </div>
                       </div>
                     <?php
-                      $primero = false;
+                      if ($linkActivo == '') {
+                        $linkActivo = '000';
+                      }
                     }
                     ?>
                   </div>
                 </div>
               </div>
             </div>
+            <script>
+              (function() {
+                'use strict';
+
+                var temporizador;
+                var usaMouse = false;
+
+                function mostrar(abrir) {
+                  var menu = document.getElementById('megaMenu');
+                  if (!menu) return;
+                  menu.classList.toggle('show', abrir);
+
+                  var boton = document.querySelector('.categories-btn > .dropdown-toggle');
+                  if (boton) {
+                    boton.classList.toggle('collapsed', !abrir);
+                    boton.setAttribute('aria-expanded', abrir);
+                  }
+                }
+
+                function programar(abrir, espera) {
+                  clearTimeout(temporizador);
+                  temporizador = setTimeout(function() {
+                    mostrar(abrir);
+                  }, espera);
+                }
+
+                function alMover(e, abrir, espera) {
+                  if (e.pointerType !== 'mouse') return;
+                  var zona = e.target.closest('.categories-btn');
+                  if (!zona || zona.contains(e.relatedTarget)) return;
+                  usaMouse = true;
+                  programar(abrir, espera);
+                }
+
+                document.addEventListener('pointerover', function(e) {
+                  alMover(e, true, 100);
+                });
+                document.addEventListener('pointerout', function(e) {
+                  alMover(e, false, 300);
+                });
+
+                document.addEventListener('click', function(e) {
+                  if (usaMouse && e.target.closest('.categories-btn > .dropdown-toggle')) {
+                    e.stopPropagation();
+                    clearTimeout(temporizador);
+                    mostrar(true);
+                  }
+                }, true);
+
+                document.addEventListener('keydown', function(e) {
+                  if (e.key === 'Escape') mostrar(false);
+                });
+              })();
+            </script>
           </div>
           <form class="input-group"><span class="input-group-btn">
               <button type="submit"><i class="icon-search"></i></button></span>
