@@ -686,6 +686,60 @@ try {
                 </div>
               </div>
             </div>
+            <script>
+              (function() {
+                'use strict';
+
+                var temporizador;
+                var usaMouse = false;
+
+                function mostrar(abrir) {
+                  var menu = document.getElementById('megaMenu');
+                  if (!menu) return;
+                  menu.classList.toggle('show', abrir);
+
+                  var boton = document.querySelector('.categories-btn > .dropdown-toggle');
+                  if (boton) {
+                    boton.classList.toggle('collapsed', !abrir);
+                    boton.setAttribute('aria-expanded', abrir);
+                  }
+                }
+
+                function programar(abrir, espera) {
+                  clearTimeout(temporizador);
+                  temporizador = setTimeout(function() {
+                    mostrar(abrir);
+                  }, espera);
+                }
+
+                function alMover(e, abrir, espera) {
+                  if (e.pointerType !== 'mouse') return;
+                  var zona = e.target.closest('.categories-btn');
+                  if (!zona || zona.contains(e.relatedTarget)) return;
+                  usaMouse = true;
+                  programar(abrir, espera);
+                }
+
+                document.addEventListener('pointerover', function(e) {
+                  alMover(e, true, 100);
+                });
+                document.addEventListener('pointerout', function(e) {
+                  alMover(e, false, 300);
+                });
+
+                document.addEventListener('click', function(e) {
+                  if (usaMouse && e.target.closest('.categories-btn > .dropdown-toggle')) {
+                    e.stopPropagation();
+                    clearTimeout(temporizador);
+                    mostrar(true);
+                  }
+                }, true);
+
+                document.addEventListener('keydown', function(e) {
+                  if (e.key === 'Escape') mostrar(false);
+                });
+              })();
+            </script>
           </div>
           <form class="input-group"><span class="input-group-btn">
               <button type="submit"><i class="icon-search"></i></button></span>
