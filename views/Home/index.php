@@ -57,6 +57,7 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
         #contenedorCarrusel {
           height: 400px;
           margin-top: 1rem;
+          object-fit: contain !important;
         }
       }
 
