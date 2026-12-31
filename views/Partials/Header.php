@@ -19,8 +19,6 @@ if (!class_exists("SubmenuController")) {
 if (!class_exists("SolucionesTopController")) {
   include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/SolucionesTop/SolucionesTop.Controller.php';
 }
-# si no existe la $_SESSION['Ecommerce-WS-CurrencyRate']
-//if (!isset($_SESSION['Ecommerce-WS-CurrencyRate']) || $_SESSION['Ecommerce-WS-CurrencyRate'] == 'N/D') {
 if (!class_exists("GetCurrencyRateController")) {
   include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/WebService/Currency/GetCurrencyRate.Controller.php';
 }
@@ -448,6 +446,104 @@ try {
     }
   }
 </style>
+
+<style>
+  .mega-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1050;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 4px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .12);
+    width: 70vw;
+  }
+
+  .mega-lateral {
+    width: 235px;
+    flex-shrink: 0;
+    background: #f6f6f6;
+    border-right: 1px solid #e5e5e5;
+    padding: 12px 10px;
+  }
+
+  .mega-lateral .nav-link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    color: #333;
+    font-size: 14px;
+    padding: 15px 14px;
+    margin-bottom: 4px;
+  }
+
+  .mega-lateral .nav-link i:first-child {
+    width: 28px;
+  }
+
+  .mega-lateral .nav-link i:last-child {
+    margin-left: auto;
+    font-size: 11px;
+  }
+
+  .mega-lateral .nav-link.active {
+    background: #bf2031;
+    color: #fff;
+  }
+
+  .mega-contenido {
+    flex: 1;
+    position: relative;
+    padding: 24px 28px;
+    min-height: 480px;
+  }
+
+  .mega-contenido .tab-content {
+    border: none !important;
+  }
+
+  .mega-contenido h4 {
+    font-weight: 700;
+    margin-bottom: 28px;
+  }
+
+  .mega-contenido a {
+    display: block;
+    color: #444;
+    font-size: 14px;
+    padding: 8px 0;
+  }
+
+  .mega-contenido a:hover {
+    color: #bf2031;
+    text-decoration: none;
+  }
+
+  .mega-cerrar {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    z-index: 1;
+  }
+
+  @media (max-width: 767.98px) {
+    .mega-menu.show {
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .mega-lateral {
+      width: 100%;
+    }
+
+    .mega-contenido {
+      min-height: 0;
+      flex: none;
+    }
+  }
+</style>
 <!-- Remove "navbar-sticky" class to make navigation bar scrollable with the page.-->
 <header class="site-header navbar-sticky">
 
@@ -470,29 +566,288 @@ try {
       <div class="search-box-inner align-self-center" id="busqueda">
         <div class="search-box d-flex">
           <div class="btn-group categories-btn">
-            <button class="btn btn-secondary dropdown-toggle" data-toggle="dropdown"><i class="icon-menu text-lg"></i>&nbsp;Categor&iacute;as</button>
-            <div class="dropdown-menu mega-dropdown">
-              <?php
-              $CategoriaController = new CategoriaController();
-              $CategoriaController->filter = "WHERE activo='si'";
-              $CategoriaController->order = "";
-              $response = $CategoriaController->get();
+            <button class="btn btn-secondary dropdown-toggle" data-toggle="collapse" data-target="#megaMenu" aria-expanded="false" aria-controls="megaMenu"><i class="icon-menu text-lg"></i>&nbsp;Categor&iacute;as</button>
+            <div class="collapse mega-menu" id="megaMenu">
+              <div class="d-md-flex">
+                <!-- Categorías -->
+                <div class="mega-lateral nav flex-column nav-pills flex-nowrap" role="tablist">
+                  <?php
+                  $CategoriaController = new CategoriaController();
+                  $CategoriaController->filter = "WHERE activo='si'";
+                  $CategoriaController->order = "";
+                  $response = $CategoriaController->get();
 
-              foreach ($response->records as $CategoriaCont => $Categoria) :
-                if ($CategoriaCont == 0 || ($CategoriaCont == 4)) : ?>
-                  <div class="row">
-                  <?php endif ?>
-                  <div class="col-sm-3">
-                    <a class="d-block navi-link text-center mb-30" href="../Productos/categorias.php?id_ct=<?php echo $Categoria->CodigoKey; ?>&nom=<?php echo url_amigable($Categoria->Descripcion); ?>">
-                      <img class="d-block" src="../../public/images/img_spl/categorias/<?php echo $Categoria->Img; ?>">
-                      <span class="text-gray-dark"><?php echo $Categoria->Descripcion; ?></span>
+                  $movidos = array_splice($response->records, 2, 2);
+                  array_splice($response->records, 0, 0, $movidos);
+
+                  $linkActivo = '';
+                  $tabActivo = '';
+
+                  if (isset($_GET['id_ct'])) {
+                    $linkActivo = $_GET['id_ct'];
+                  } elseif (isset($_GET['id_sbct']) || isset($_GET['prd'])) {
+                    $subBusqueda = '';
+                    if (isset($_GET['id_sbct'])) {
+                      $subBusqueda = $_GET['id_sbct'];
+                    } elseif (isset($_GET['prd'])) {
+                      $subBusqueda = $_GET['prd'];
+                    }
+
+                    $SubmenuController = new SubmenuController();
+                    $SubmenuController->filter = "WHERE id = '" . $subBusqueda . "' AND nivel=2 AND activo='si' ";
+                    $SubmenuController->order = "";
+                    $Subcategoria = $SubmenuController->getBy();
+                    $linkActivo = $Subcategoria->FamiliaKey;
+
+                    if (isset($_GET['id_gpo'])) {
+                      $SubmenuController->filter = "WHERE id = '" . $_GET['id_gpo'] . "' AND activo='si' ";
+                      $SubmenuController->order = "";
+                      $Subcategoria1 = $SubmenuController->getBy();
+                      $tabActivo = $Subcategoria1->Key;
+                    } else {
+                      $tabActivo = $Subcategoria->Key;
+                    }
+                  } elseif (isset($_GET['id_prd'])) {
+                    $SubmenuController = new SubmenuController();
+                    $SubmenuController->filter = "WHERE codigo = '" . $_GET['id_prd'] . "' ";
+                    $SubmenuController->order = "ORDER BY id_categoria ASC";
+                    $ObjMenu = $SubmenuController->GetByFixedCode();
+
+                    $linkActivo = $ObjMenu->records[0]->FamiliaKey;
+                    $tabActivo = $ObjMenu->records[0]->Key;
+                  } elseif (isset($_GET['codigo'])) {
+                    $SubmenuController = new SubmenuController();
+                    $SubmenuController->filter = "WHERE codigo = '" . $_GET['codigo'] . "' ";
+                    $SubmenuController->order = "ORDER BY id_categoria ASC";
+                    $ObjMenu = $SubmenuController->getByConfigurableCode();
+
+                    $linkActivo = $ObjMenu->records[0]->FamiliaKey;
+                    $tabActivo = $ObjMenu->records[0]->Key;
+                  }
+
+                  foreach ($response->records as $CategoriaCont => $Categoria) : ?>
+                    <a class="nav-link d-flex justify-content-between <?php echo $linkActivo == $Categoria->CodigoKey || $linkActivo == '' ? 'active' : ''; ?>" data-toggle="pill" href="#cat-<?php echo $Categoria->CodigoKey; ?>" role="tab">
+                      <span><?php echo $Categoria->Descripcion; ?></span>
+                      <span>&#10095;</span>
                     </a>
+                  <?php
+                    if ($linkActivo == '') {
+                      $linkActivo = '000';
+                    }
+                  endforeach
+                  ?>
+                </div>
+
+                <!-- Subcategorías -->
+                <div class="mega-contenido">
+                  <button type="button" class="close mega-cerrar" data-toggle="collapse" data-target="#megaMenu" aria-label="Cerrar">&times;</button>
+                  <div class="tab-content">
+
+                    <?php
+                    $SubmenuController = new SubmenuController();
+
+                    if ($linkActivo == '000') {
+                      $linkActivo = '';
+                    }
+
+                    foreach ($response->records as $CategoriaCont => $Categoria) {
+                      $SubmenuController->filter = "WHERE id_categoria = '" . $Categoria->CodigoKey . "' AND activo='si'   ";
+                      $SubmenuController->order = "";
+                      $listaSubCategorias = $SubmenuController->get();
+                    ?>
+
+                      <div class="tab-pane <?php echo $linkActivo == $Categoria->CodigoKey || $linkActivo == '' ? 'active' : ''; ?>" id="cat-<?php echo $Categoria->CodigoKey; ?>" role="tabpanel">
+                        <h4><?php echo $Categoria->Descripcion; ?></h4>
+                        <div class="row">
+                          <?php
+                          foreach ($listaSubCategorias->records as $subcategoria) {
+                            $urlCat = '#';
+                            if ($subcategoria->nivel == 2) {
+                              $urlCat = '/fibra-optica/views/Productos/categorias.php?id_sbct=' . $subcategoria->Key;
+                            } else {
+                              if ($subcategoria->CategoriasKey != null &&  $subcategoria->CategoriasKey != '') {
+                                $urlCat = '/fibra-optica/views/Productos/categorias.php?id_sbct=' . $subcategoria->CategoriasKey . '&id_gpo=' . $subcategoria->Key;
+                              }
+                            }
+
+                            if ($urlCat != '#') {
+                          ?>
+                              <div class="col-lg-4"><a style="text-decoration: none; font-size: 13px; <?php echo $tabActivo == $subcategoria->Key ? 'color: #BF202F !important;' : ''; ?>" href="<?php echo $urlCat; ?>"><?php echo $subcategoria->Descripcion; ?></a></div>
+                          <?php
+                            }
+                          }
+                          ?>
+                        </div>
+                      </div>
+                    <?php
+                      if ($linkActivo == '') {
+                        $linkActivo = '000';
+                      }
+                    }
+                    ?>
                   </div>
-                  <?php if ($CategoriaCont == 3 || $CategoriaCont == 6) : ?>
-                  </div>
-                <?php endif ?>
-              <?php endforeach ?>
+                </div>
+              </div>
             </div>
+            <script>
+              (function() {
+                'use strict';
+
+                var temporizador;
+                var usaMouse = false;
+                var botonActivo = null;
+
+                function ajustarAltura(boton) {
+                  var menu = document.getElementById('megaMenu');
+
+                  if (!menu || !boton || !menu.classList.contains('show')) return;
+
+                  var posicion = boton.getBoundingClientRect();
+
+                  menu.style.setProperty('position', 'fixed', 'important');
+
+                  menu.style.setProperty('transform', 'none', 'important');
+                  menu.style.setProperty('margin', '0', 'important');
+
+                  menu.style.setProperty('top', posicion.bottom + 'px', 'important');
+                  menu.style.setProperty('left', posicion.left + 'px', 'important');
+
+                  menu.style.setProperty('right', 'auto', 'important');
+                  menu.style.setProperty('bottom', 'auto', 'important');
+
+                  menu.style.setProperty(
+                    'max-height',
+                    Math.max(200, window.innerHeight - posicion.bottom - 10) + 'px',
+                    'important'
+                  );
+                }
+
+                function mostrar(abrir, boton) {
+                  var menu = document.getElementById('megaMenu');
+
+                  if (!menu) return;
+
+                  if (boton) {
+                    botonActivo = boton;
+                  }
+
+                  menu.classList.toggle('show', abrir);
+
+                  if (abrir && botonActivo) {
+                    ajustarAltura(botonActivo);
+                  }
+
+                  // Actualizar estado de ambos botones
+                  document.querySelectorAll('.categories-btn > .dropdown-toggle')
+                    .forEach(function(btn) {
+                      btn.classList.toggle('collapsed', !abrir);
+                      btn.setAttribute('aria-expanded', abrir);
+                    });
+                }
+
+                function programar(abrir, espera, boton) {
+                  clearTimeout(temporizador);
+
+                  temporizador = setTimeout(function() {
+                    mostrar(abrir, boton);
+                  }, espera);
+                }
+
+                function obtenerZona(elemento) {
+                  if (!elemento || elemento.nodeType !== 1) return null;
+
+                  return elemento.closest('.categories-btn, #megaMenu');
+                }
+
+                function alMover(e, abrir, espera) {
+                  if (e.pointerType !== 'mouse') return;
+
+                  var zona = obtenerZona(e.target);
+                  var zonaAnterior = obtenerZona(e.relatedTarget);
+
+                  if (!zona) return;
+
+                  if (zona === zonaAnterior) return;
+
+                  if (abrir) {
+                    if (zona.matches('.categories-btn')) {
+                      var boton = zona.querySelector('.dropdown-toggle');
+
+                      if (!boton) return;
+
+                      usaMouse = true;
+                      programar(true, espera, boton);
+                    }
+
+                    if (zona.id === 'megaMenu') {
+                      clearTimeout(temporizador);
+                    }
+
+                  } else {
+
+                    if (zonaAnterior && obtenerZona(e.relatedTarget)) {
+                      clearTimeout(temporizador);
+                      return;
+                    }
+
+                    programar(false, espera);
+                  }
+                }
+
+                document.addEventListener('pointerover', function(e) {
+                  alMover(e, true, 100);
+                });
+
+                document.addEventListener('pointerout', function(e) {
+                  alMover(e, false, 300);
+                });
+
+                document.addEventListener('click', function(e) {
+                  var boton = e.target.closest('.categories-btn > .dropdown-toggle');
+
+                  if (boton) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    clearTimeout(temporizador);
+                    botonActivo = boton;
+                    mostrar(true, boton);
+                  }
+
+                }, true);
+
+                document.addEventListener('keydown', function(e) {
+                  if (e.key === 'Escape') {
+                    mostrar(false);
+                  }
+                });
+
+                window.addEventListener('resize', function() {
+                  if (botonActivo) {
+                    ajustarAltura(botonActivo);
+                  }
+                });
+
+                var temporizadorTab;
+
+                document.addEventListener('pointerover', function(e) {
+                  if (e.pointerType !== 'mouse') return;
+                  var enlace = e.target.closest('#megaMenu .mega-lateral .nav-link');
+                  if (!enlace || enlace.contains(e.relatedTarget)) return;
+                  clearTimeout(temporizadorTab);
+                  temporizadorTab = setTimeout(function() {
+                    jQuery(enlace).tab('show');
+                  }, 100);
+                });
+
+                document.addEventListener('pointerout', function(e) {
+                  var enlace = e.target.closest('#megaMenu .mega-lateral .nav-link');
+                  if (enlace && !enlace.contains(e.relatedTarget)) {
+                    clearTimeout(temporizadorTab);
+                  }
+                });
+
+              })();
+            </script>
           </div>
           <form class="input-group"><span class="input-group-btn">
               <button type="submit"><i class="icon-search"></i></button></span>
