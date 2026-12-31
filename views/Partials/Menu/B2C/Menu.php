@@ -24,29 +24,7 @@
  <!-- Navbar-->
  <div class="navbar">
    <div class="btn-group categories-btn">
-     <button class="btn btn-secondary dropdown-toggle" data-toggle="dropdown"><i class="icon-menu text-lg"></i>&nbsp;Categor&iacute;as</button>
-     <div class="dropdown-menu mega-dropdown">
-       <?php
-        $CategoriaController = new CategoriaController();
-        $CategoriaController->filter = "WHERE activo='si'";
-        $CategoriaController->order = "";
-        $response = $CategoriaController->get();
-
-        foreach ($response->records as $CategoriaCont => $Categoria) :
-          if ($CategoriaCont == 0 || ($CategoriaCont == 3) || ($CategoriaCont == 6)) : ?>
-           <div class="row">
-           <?php endif ?>
-           <div class="col-sm-3">
-             <a class="d-block navi-link text-center mb-30" href="../Productos/categorias.php?id_ct=<?php echo $Categoria->CodigoKey; ?>&nom=<?php echo url_amigable($Categoria->Descripcion); ?>">
-               <img class="d-block" src="../../public/images/img_spl/categorias/<?php echo $Categoria->Img; ?>">
-               <span class="text-gray-dark"><?php echo $Categoria->Descripcion; ?></span>
-             </a>
-           </div>
-           <?php if ($CategoriaCont == 2 || $CategoriaCont == 5 || $CategoriaCont == 8 || $response->count - 1 == $CategoriaCont) : ?>
-           </div>
-         <?php endif ?>
-       <?php endforeach ?>
-     </div>
+     <button class="btn btn-secondary dropdown-toggle btnB2C" data-toggle="collapse" data-target="#megaMenu" aria-expanded="false" aria-controls="megaMenu"><i class="icon-menu text-lg"></i>&nbsp;Categor&iacute;as</button>
    </div>
    <nav class="site-menu">
      <ul>

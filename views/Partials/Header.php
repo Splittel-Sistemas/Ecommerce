@@ -692,52 +692,135 @@ try {
 
                 var temporizador;
                 var usaMouse = false;
+                var botonActivo = null;
 
-                function mostrar(abrir) {
+                function ajustarAltura(boton) {
                   var menu = document.getElementById('megaMenu');
-                  if (!menu) return;
-                  menu.classList.toggle('show', abrir);
 
-                  var boton = document.querySelector('.categories-btn > .dropdown-toggle');
-                  if (boton) {
-                    boton.classList.toggle('collapsed', !abrir);
-                    boton.setAttribute('aria-expanded', abrir);
-                  }
+                  if (!menu || !boton || !menu.classList.contains('show')) return;
+
+                  var posicion = boton.getBoundingClientRect();
+
+                  menu.style.setProperty('position', 'fixed', 'important');
+
+                  menu.style.setProperty('transform', 'none', 'important');
+                  menu.style.setProperty('margin', '0', 'important');
+
+                  menu.style.setProperty('top', posicion.bottom + 'px', 'important');
+                  menu.style.setProperty('left', posicion.left + 'px', 'important');
+
+                  menu.style.setProperty('right', 'auto', 'important');
+                  menu.style.setProperty('bottom', 'auto', 'important');
+
+                  menu.style.setProperty(
+                    'max-height',
+                    Math.max(200, window.innerHeight - posicion.bottom - 10) + 'px',
+                    'important'
+                  );
                 }
 
-                function programar(abrir, espera) {
+                function mostrar(abrir, boton) {
+                  var menu = document.getElementById('megaMenu');
+
+                  if (!menu) return;
+
+                  if (boton) {
+                    botonActivo = boton;
+                  }
+
+                  menu.classList.toggle('show', abrir);
+
+                  if (abrir && botonActivo) {
+                    ajustarAltura(botonActivo);
+                  }
+
+                  // Actualizar estado de ambos botones
+                  document.querySelectorAll('.categories-btn > .dropdown-toggle')
+                    .forEach(function(btn) {
+                      btn.classList.toggle('collapsed', !abrir);
+                      btn.setAttribute('aria-expanded', abrir);
+                    });
+                }
+
+                function programar(abrir, espera, boton) {
                   clearTimeout(temporizador);
+
                   temporizador = setTimeout(function() {
-                    mostrar(abrir);
+                    mostrar(abrir, boton);
                   }, espera);
+                }
+
+                function obtenerZona(elemento) {
+                  if (!elemento || elemento.nodeType !== 1) return null;
+
+                  return elemento.closest('.categories-btn, #megaMenu');
                 }
 
                 function alMover(e, abrir, espera) {
                   if (e.pointerType !== 'mouse') return;
-                  var zona = e.target.closest('.categories-btn');
-                  if (!zona || zona.contains(e.relatedTarget)) return;
-                  usaMouse = true;
-                  programar(abrir, espera);
+
+                  var zona = obtenerZona(e.target);
+                  var zonaAnterior = obtenerZona(e.relatedTarget);
+
+                  if (!zona) return;
+
+                  if (zona === zonaAnterior) return;
+
+                  if (abrir) {
+                    if (zona.matches('.categories-btn')) {
+                      var boton = zona.querySelector('.dropdown-toggle');
+
+                      if (!boton) return;
+
+                      usaMouse = true;
+                      programar(true, espera, boton);
+                    }
+
+                    if (zona.id === 'megaMenu') {
+                      clearTimeout(temporizador);
+                    }
+
+                  } else {
+
+                    if (zonaAnterior && obtenerZona(e.relatedTarget)) {
+                      clearTimeout(temporizador);
+                      return;
+                    }
+
+                    programar(false, espera);
+                  }
                 }
 
                 document.addEventListener('pointerover', function(e) {
                   alMover(e, true, 100);
                 });
+
                 document.addEventListener('pointerout', function(e) {
                   alMover(e, false, 300);
                 });
 
                 document.addEventListener('click', function(e) {
-                  if (usaMouse && e.target.closest('.categories-btn > .dropdown-toggle')) {
+                  var boton = e.target.closest('.categories-btn > .dropdown-toggle');
+
+                  if (usaMouse && boton) {
                     e.stopPropagation();
                     clearTimeout(temporizador);
-                    mostrar(true);
+                    mostrar(true, boton);
                   }
                 }, true);
 
                 document.addEventListener('keydown', function(e) {
-                  if (e.key === 'Escape') mostrar(false);
+                  if (e.key === 'Escape') {
+                    mostrar(false);
+                  }
                 });
+
+                window.addEventListener('resize', function() {
+                  if (botonActivo) {
+                    ajustarAltura(botonActivo);
+                  }
+                });
+
               })();
             </script>
           </div>
