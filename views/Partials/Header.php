@@ -802,11 +802,14 @@ try {
                 document.addEventListener('click', function(e) {
                   var boton = e.target.closest('.categories-btn > .dropdown-toggle');
 
-                  if (usaMouse && boton) {
+                  if (boton) {
+                    e.preventDefault();
                     e.stopPropagation();
                     clearTimeout(temporizador);
+                    botonActivo = boton;
                     mostrar(true, boton);
                   }
+
                 }, true);
 
                 document.addEventListener('keydown', function(e) {
