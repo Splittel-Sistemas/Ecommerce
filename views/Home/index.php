@@ -292,15 +292,18 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
         ?>
           <div class="col-6 col-sm-4 col-md-3 col-lg-2 categoria-item <?php echo $indice > 5 ? 'd-none' : ''; ?>">
             <div class="border rounded mb-3 p-2 text-center d-flex flex-column justify-content-between" style="height:185px; border: 1px solid #d8d3d3;">
-              <div class="d-flex align-items-center justify-content-center" style="height:125px;">
-                <img src="<?php echo $imgUrl; ?>" class="img-fluid" style="max-height:115px; max-width:100%; object-fit:contain;">
-              </div>
+              <a class="text-body" href="/fibra-optica/views/Productos/configurables.php?codigo=<?php echo $subcategoria->Codigo; ?>" style="text-decoration: none;">
+                <div class="d-flex align-items-center justify-content-center" style="height:125px;">
+                  <img src="<?php echo $imgUrl; ?>" class="img-fluid" style="max-height:115px; max-width:100%; object-fit:contain;">
+                </div>
 
-              <div class="d-flex align-items-center justify-content-center" style="height:45px;">
-                <p class="mb-0" style="font-size:14px; line-height:18px; overflow:hidden;">
-                  <?php echo $subcategoria->Descripcion; ?>
-                </p>
-              </div>
+                <div class="d-flex align-items-center justify-content-center" style="height:45px;">
+
+                  <p class="mb-0" style="font-size:14px; line-height:18px; overflow:hidden;">
+                    <?php echo $subcategoria->Descripcion; ?>
+                  </p>
+                </div>
+              </a>
             </div>
           </div>
         <?php } ?>
