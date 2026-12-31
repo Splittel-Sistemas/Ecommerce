@@ -281,14 +281,14 @@ if (isset($_SESSION['Ecommerce-PedidoPagar']) && $_SESSION['Ecommerce-PedidoPaga
           include $_SERVER["DOCUMENT_ROOT"] . '/fibra-optica/models/Subcategorias/SubcategoriasN1.Controller.php';
         }
         $subcategoriasN1Controller = new SubcategoriasN1Controller();
-        $subcategoriasN1Controller->filter = "WHERE activo='si' AND nivel_configurable=2";
-        $subcategoriasN1Controller->order = "";
+        $subcategoriasN1Controller->filter = "WHERE activo='si'";
+        $subcategoriasN1Controller->order = "ORDER BY id_subcategoria";
         $subcategiriasN1 = $subcategoriasN1Controller->get();
 
         foreach ($subcategiriasN1->records as $indice => $subcategoria) {
           $imgUrl = file_exists(("../../public/images/img_spl/subsubcategorias/" . $subcategoria->FolderName . ".jpg"))
             ? "../../public/images/img_spl/subsubcategorias/" . $subcategoria->FolderName . ".jpg"
-            : "../../public/images/img_spl/notfound1.png";
+            : "../../public/images/img_spl/notfound.png";
         ?>
           <div class="col-6 col-sm-4 col-md-3 col-lg-2 categoria-item <?php echo $indice > 5 ? 'd-none' : ''; ?>">
             <div class="border rounded mb-3 p-2 text-center d-flex flex-column justify-content-between" style="height:185px; border: 1px solid #d8d3d3;">
