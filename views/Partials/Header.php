@@ -824,6 +824,25 @@ try {
                   }
                 });
 
+                var temporizadorTab;
+
+                document.addEventListener('pointerover', function(e) {
+                  if (e.pointerType !== 'mouse') return;
+                  var enlace = e.target.closest('#megaMenu .mega-lateral .nav-link');
+                  if (!enlace || enlace.contains(e.relatedTarget)) return;
+                  clearTimeout(temporizadorTab);
+                  temporizadorTab = setTimeout(function() {
+                    jQuery(enlace).tab('show');
+                  }, 100);
+                });
+
+                document.addEventListener('pointerout', function(e) {
+                  var enlace = e.target.closest('#megaMenu .mega-lateral .nav-link');
+                  if (enlace && !enlace.contains(e.relatedTarget)) {
+                    clearTimeout(temporizadorTab);
+                  }
+                });
+
               })();
             </script>
           </div>
